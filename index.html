@@ -1,0 +1,1710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RE:VIEW by KXYU</title>
+<meta name="claude:search" content="RE:VIEW by KXYU is a study tool styled like a bold red, black and white Japanese RPG menu. You drop in a lesson (PowerPoint, Word, PDF or notes) and it builds a word-for-word pink reviewer with cheat sheets, then quizzes you with battle-style multiple choice, fill-in blanks, image questions, flashcards and a weak-spots board. Also called a reviewer generator, quiz maker or flashcard app.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpolygon points='4,10 60,2 62,56 6,62' fill='%23E60026'/%3E%3Cpolygon points='10,14 54,9 56,50 12,55' fill='%23111'/%3E%3Ctext x='14' y='45' font-family='Impact,Arial Black,sans-serif' font-size='34' fill='%23fff' transform='skewX(-10)' textLength='40' lengthAdjust='spacingAndGlyphs'%3ERV%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700;1,800&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--red:#E60026;--black:#111111;--white:#FFFFFF;--yellow:#FFD600;--surface:#1C1C1C;--surface2:#262626;--off:#F2F2F2;--ok:#3DDC84;--bad:#FF5A6A;--mute:#B5B5B5;--line:#3a3a3a;--fd:Anton,Impact,'Arial Black',sans-serif;--fc:'Barlow Condensed','Arial Narrow',Arial,sans-serif;--fb:Inter,system-ui,Arial,sans-serif;--skew:-12deg}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--black);color:var(--off);font:16px/1.55 var(--fb);overflow-x:clip}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:150px}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--yellow);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ht{background-image:radial-gradient(rgba(255,255,255,.16) 1.2px,transparent 1.6px);background-size:7px 7px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:30;background:var(--black);border-bottom:4px solid var(--red)}
+.top .in{max-width:1320px;margin:0 auto;padding:8px 18px 0;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:18px;align-items:end}
+.lg{display:block;width:188px;margin-bottom:6px}
+.lg-m{display:none;width:52px;margin-bottom:6px}
+nav.menu{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:6px 6px 0}
+nav.menu a{flex:none;display:block;text-decoration:none;color:var(--white);transform:skewX(var(--skew));background:var(--surface);padding:7px 16px 6px;border:2px solid transparent;border-bottom:0;transition:transform .12s,background .12s}
+nav.menu a span{display:block;transform:skewX(calc(var(--skew) * -1))}
+nav.menu a b{display:block;font:italic 800 19px/1 var(--fc);letter-spacing:.02em;text-transform:uppercase}
+nav.menu a small{display:block;font:600 12px/1.2 var(--fc);color:var(--mute);letter-spacing:.04em;text-transform:uppercase}
+nav.menu a:hover{background:var(--red);transform:skewX(var(--skew)) translateY(-3px)}
+nav.menu a:hover small{color:#fff}
+nav.menu a.on{background:var(--white);color:var(--black)}
+nav.menu a.on small{color:var(--red)}
+.deckpick{display:grid;gap:2px;margin-bottom:8px}
+.deckpick label{font:700 12px/1 var(--fc);letter-spacing:.08em;color:var(--mute);text-transform:uppercase}
+.deckpick select{background:var(--surface);border:2px solid var(--white);color:#fff;padding:8px 10px;min-height:44px;max-width:260px;font:600 15px var(--fb);clip-path:polygon(0 0,100% 0,96% 100%,0 100%);padding-right:26px}
+.deckpick select option{background:#111}
+.logoA{grid-area:logo}nav.menu{grid-area:nav}.deckpick{grid-area:deck}
+.top .in{grid-template-areas:"logo nav deck"}
+@media(max-width:1460px){.top .in{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"logo . deck" "nav nav nav";align-items:center;row-gap:2px}.lg{width:150px;margin:0}.deckpick{margin:0}nav.menu{padding-left:4px}}
+@media(max-width:980px){.lg{display:none}.lg-m{display:block;margin:0}.deckpick label{display:none}.deckpick select{max-width:58vw;min-height:40px;font-size:14px}nav.menu a{padding:6px 12px 5px}nav.menu a b{font-size:16px}nav.menu a small{font-size:11px}}
+main{max-width:1320px;margin:0 auto;padding:26px 18px 60px;min-height:70vh}
+.view.enter{animation:wipe .26s cubic-bezier(.2,.8,.2,1)}
+@keyframes wipe{from{clip-path:polygon(0 0,0 0,-20% 100%,-20% 100%);transform:translateX(-14px)}to{clip-path:polygon(0 0,120% 0,100% 100%,-20% 100%);transform:none}}
+/* shared controls */
+.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:8px 20px;border:2px solid var(--white);background:var(--surface);color:var(--white);font:italic 800 18px/1 var(--fc);letter-spacing:.03em;text-transform:uppercase;clip-path:polygon(4% 0,100% 0,96% 100%,0 100%);transition:transform .1s,background .1s,color .1s;text-decoration:none}
+.btn small{font:600 12px var(--fc);letter-spacing:.04em;opacity:.8;font-style:normal}
+.btn:hover:not(:disabled){transform:translate(-2px,-2px);background:var(--white);color:var(--black)}
+.btn:active:not(:disabled){transform:translate(1px,1px)}
+.btn.red{background:var(--red);border-color:var(--red)}
+.btn.red:hover:not(:disabled){background:var(--white);color:var(--red);border-color:var(--white)}
+.btn.yel{background:var(--yellow);border-color:var(--yellow);color:var(--black)}
+.btn.sm{min-height:38px;padding:6px 14px;font-size:15px}
+.btn:disabled{opacity:.4;cursor:default}
+.nav-btn{border-style:dashed}
+.chip{display:inline-block;font:800 12px/1 var(--fc);letter-spacing:.08em;text-transform:uppercase;padding:4px 8px;background:var(--white);color:var(--black);transform:rotate(-2deg)}
+.chip.red{background:var(--red);color:#fff}.chip.yel{background:var(--yellow)}
+.chip.navi{background:var(--black);color:var(--yellow);border:2px dashed var(--yellow)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.muted{color:var(--mute)}
+.note{font-size:13.5px;color:var(--mute)}
+.ttl{font:400 clamp(38px,6vw,68px)/.95 var(--fd);text-transform:uppercase;margin:0;transform:rotate(-2deg);transform-origin:left;letter-spacing:.01em}
+.ttl em{font-style:normal;color:var(--red)}
+.sub{font:700 15px/1.2 var(--fc);letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin:10px 0 0}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) skewX(var(--skew));background:var(--white);color:var(--black);padding:12px 20px;font:700 15px var(--fb);z-index:80;max-width:min(92vw,560px);box-shadow:6px 6px 0 var(--red)}
+.toast span{display:block;transform:skewX(calc(var(--skew) * -1))}
+.empty{padding:70px 16px;display:grid;justify-items:start;gap:14px;max-width:640px}
+kbd{font:700 12px var(--fb);border:2px solid var(--white);padding:1px 6px;background:var(--black);color:#fff}
+.foot{border-top:4px solid var(--red);background:var(--black)}
+.foot .in{max-width:1320px;margin:0 auto;padding:16px 18px;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;font:700 13px var(--fc);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.foot svg{width:120px}
+</style>
+<header class="top"><div class="in">
+  <a class="logoA" href="#library" aria-label="RE:VIEW by KXYU, go to Hideout">
+    <svg class="lg" viewBox="0 0 640 262" role="img" aria-label="RE:VIEW by KXYU">
+      <defs><pattern id="htW" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="4.5" cy="4.5" r="1.6" fill="#fff" opacity=".28"/></pattern></defs>
+      <polygon points="6,44 612,2 636,214 22,258" fill="#E60026"/><polygon points="6,44 612,2 636,214 22,258" fill="url(#htW)"/>
+      <polygon points="38,60 588,28 604,192 50,222" fill="#111" stroke="#fff" stroke-width="6" stroke-linejoin="miter"/>
+      <text x="70" y="178" font-family="Anton,Impact,'Arial Black',sans-serif" font-size="132" fill="#fff" transform="rotate(-4 320 130) skewX(-10)" textLength="500" lengthAdjust="spacingAndGlyphs">RE:VIEW</text>
+      <g transform="rotate(-6 490 208)"><polygon points="384,172 606,160 598,228 374,236" fill="#fff" stroke="#111" stroke-width="5"/><text x="404" y="218" font-family="Anton,Impact,sans-serif" font-size="44" fill="#111" textLength="172" lengthAdjust="spacingAndGlyphs">BY KXYU</text></g>
+      <polygon points="586,48 592,64 609,65 596,75 600,92 586,82 572,92 576,75 563,65 580,64" fill="#FFD600" stroke="#111" stroke-width="3"/>
+    </svg>
+    <svg class="lg-m" viewBox="0 0 100 100" role="img" aria-label="RE:VIEW">
+      <polygon points="4,14 94,2 98,88 8,98" fill="#E60026"/><polygon points="12,20 86,12 88,80 16,88" fill="#111" stroke="#fff" stroke-width="4"/>
+      <text x="22" y="72" font-family="Anton,Impact,sans-serif" font-size="56" fill="#fff" transform="skewX(-10) rotate(-4 50 50)" textLength="60" lengthAdjust="spacingAndGlyphs">RV</text>
+    </svg>
+  </a>
+  <nav class="menu" id="tabs" aria-label="Sections">
+    <a href="#library"><span><b>Hideout</b><small>Lessons · upload</small></span></a>
+    <a href="#reviewer"><span><b>Intel Report</b><small>Reviewer</small></span></a>
+    <a href="#quiz"><span><b>Battle Mode</b><small>Interactive quiz</small></span></a>
+    <a href="#cards"><span><b>Skill Cards</b><small>Flashcards</small></span></a>
+    <a href="#images"><span><b>Shadow Files</b><small>Image quiz</small></span></a>
+    <a href="#weak"><span><b>Target List</b><small>Weak spots</small></span></a>
+  </nav>
+  <div class="deckpick"><label for="deckSel">Current lesson</label><select id="deckSel"></select></div>
+</div></header>
+
+<main>
+
+<style>
+.hide{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:34px;align-items:start}
+@media(max-width:980px){.hide{grid-template-columns:minmax(0,1fr);gap:22px}}
+.hero{position:relative;padding:4px 0 0}
+.hero .big{width:min(100%,560px);display:block;filter:drop-shadow(10px 10px 0 rgba(0,0,0,.6))}
+.tag{display:inline-block;margin:14px 0 0 18px;transform:rotate(-3deg)}
+.ransom{display:inline-flex;flex-wrap:wrap;gap:3px;align-items:center}
+.ransom i{font-style:normal;display:inline-block;font:400 24px/1 var(--fd);padding:4px 6px 3px;text-transform:uppercase}
+.ransom i.a{background:#fff;color:#111;transform:rotate(-4deg)}.ransom i.b{background:#111;color:#fff;border:2px solid #fff;transform:rotate(3deg);font-family:var(--fc);font-weight:800;font-style:italic}.ransom i.c{background:var(--red);color:#fff;transform:rotate(-2deg) translateY(2px)}.ransom i.d{background:#fff;color:var(--red);font-family:Georgia,serif;font-weight:700;transform:rotate(5deg)}.ransom i.sp{background:none;width:10px;padding:0}
+.privacy{margin:22px 0 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;background:var(--surface);border-left:6px solid var(--white);padding:12px 14px;max-width:560px}
+.privacy b{font:italic 800 18px/1 var(--fc);text-transform:uppercase;letter-spacing:.03em}
+.privacy p{margin:2px 0 0;font-size:14px;color:var(--off)}
+.privacy svg{width:34px}
+.navinote{border-left-color:var(--yellow)}
+.cmd{margin:26px 0 0;display:grid;gap:6px;max-width:560px}
+.cmd a{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;text-decoration:none;color:#fff;background:var(--surface);padding:9px 16px;transform:skewX(var(--skew));transition:transform .12s,background .12s;border-left:6px solid var(--red)}
+.cmd a>*{transform:skewX(calc(var(--skew) * -1))}
+.cmd a:nth-child(2n){margin-left:18px}.cmd a:nth-child(3n){margin-left:34px}
+.cmd a:hover{background:var(--red);transform:skewX(var(--skew)) translateX(10px)}
+.cmd svg{width:30px;height:30px}
+.cmd b{display:block;font:italic 800 22px/1 var(--fc);text-transform:uppercase}
+.cmd small{display:block;font-size:13px;color:var(--mute)}
+.cmd a:hover small{color:#fff}
+.cmd .k{font:700 12px var(--fc);letter-spacing:.08em;color:var(--mute);text-transform:uppercase}
+/* infiltrate */
+.inf{position:relative;background:var(--white);color:var(--black);padding:26px 24px 22px;clip-path:polygon(0 3%,100% 0,98% 100%,2% 97%);box-shadow:none}
+.inf-wrap{position:relative;filter:drop-shadow(12px 12px 0 var(--red))}
+.inf .hd{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}
+.inf h2{margin:0;font:400 clamp(40px,5vw,60px)/.9 var(--fd);text-transform:uppercase;transform:rotate(-2deg);transform-origin:left}
+.inf h2 small{display:block;font:800 16px/1.2 var(--fc);letter-spacing:.1em;color:var(--red);transform:none;margin-top:6px}
+.zone{margin:18px 0 14px;border:4px dashed var(--black);padding:26px 18px;display:grid;justify-items:center;text-align:center;gap:10px;background:repeating-linear-gradient(-45deg,#fff 0 14px,#f4f4f4 14px 28px);transition:background .15s,border-color .15s;position:relative}
+.zone .cross{position:absolute;width:26px;height:26px;border:5px solid var(--red)}
+.zone .c1{top:8px;left:8px;border-right:0;border-bottom:0}.zone .c2{top:8px;right:8px;border-left:0;border-bottom:0}.zone .c3{bottom:8px;left:8px;border-right:0;border-top:0}.zone .c4{bottom:8px;right:8px;border-left:0;border-top:0}
+.zone b{font:400 28px/1 var(--fd);text-transform:uppercase}
+.zone p{margin:0;font-size:14.5px;max-width:44ch}
+.zone svg{width:62px}
+.zone.over{background:var(--yellow);border-color:var(--red)}
+.zone.over b::after{content:" — DROP TO INFILTRATE"}
+.inf .btn{border-color:var(--black)}
+.inf .btn:not(.red):not(.yel){background:#fff;color:#111}
+.inf .btn:not(.red):not(.yel):hover{background:#111;color:#fff}
+.fmts{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0}
+.fmts span{font:800 13px/1 var(--fc);letter-spacing:.06em;padding:5px 8px;background:var(--black);color:#fff;text-transform:uppercase}
+.fmts span:nth-child(2n){background:var(--red);transform:rotate(2deg)}
+.fmts span:nth-child(3n){transform:rotate(-3deg)}
+.paste textarea{width:100%;min-height:150px;border:3px solid var(--black);background:#fff;color:#111;padding:12px;font:15px/1.5 Consolas,monospace;margin-top:12px}
+.paste input{flex:1;min-height:46px;border:3px solid var(--black);background:#fff;color:#111;padding:0 12px;font-size:16px}
+.paste .note{color:#555}
+.st{margin-top:12px;border:3px solid var(--black);padding:12px 14px;background:var(--black);color:#fff}
+.st .lbl{font:400 22px/1 var(--fd);letter-spacing:.02em;text-transform:uppercase}
+.st .lbl::after{content:"";display:inline-block;width:.5em}
+.st .det{font-size:13.5px;color:var(--mute);margin-top:6px}
+.st .bar{height:10px;background:#333;margin-top:10px;transform:skewX(var(--skew))}
+.st .bar i{display:block;height:100%;width:0;background:var(--red);transition:width .2s}
+.st.err{background:var(--red)}
+.st.err .det{color:#fff}
+.st.err .bar{display:none}
+/* lessons */
+.saved{margin-top:46px}
+.saved h2{font:400 40px/1 var(--fd);text-transform:uppercase;margin:0;display:flex;gap:14px;align-items:baseline;flex-wrap:wrap}
+.saved h2 small{font:700 14px var(--fc);letter-spacing:.08em;color:var(--mute)}
+.files{margin-top:16px;display:grid;gap:10px}
+.file{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:16px;align-items:center;background:var(--surface);padding:12px 16px;border-left:6px solid var(--red);position:relative}
+.file:nth-child(2n){border-left-color:var(--white)}
+.file .no{font:400 38px/1 var(--fd);color:var(--red);transform:rotate(-6deg)}
+.file h3{margin:0;font:italic 800 22px/1.1 var(--fc);text-transform:uppercase}
+.file p{margin:4px 0 0;font-size:13.5px;color:var(--mute)}
+@media(max-width:700px){.file{grid-template-columns:48px minmax(0,1fr)}.file .row{grid-column:1/-1}.file .no{font-size:28px}}
+/* processing overlay */
+.ovl{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:rgba(17,17,17,.94);padding:20px}
+.ovl .box{display:grid;justify-items:center;gap:16px;text-align:center;max-width:520px;width:100%}
+.ovl .spin{width:170px;height:170px;position:relative}
+.ovl .spin .rays{position:absolute;inset:0;animation:spin 3s linear infinite}
+.ovl .spin .rv{position:absolute;inset:26px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ovl .msg{font:400 clamp(30px,5vw,46px)/1 var(--fd);text-transform:uppercase;transform:rotate(-2deg);background:var(--white);color:var(--black);padding:6px 16px;box-shadow:7px 7px 0 var(--red)}
+.ovl .det{color:var(--mute);font-size:14px;min-height:1.4em}
+.ovl .bar{width:100%;height:12px;background:#333;transform:skewX(var(--skew))}.ovl .bar i{display:block;height:100%;background:var(--red);width:0;transition:width .2s}
+.won{position:fixed;inset:0;z-index:75;display:grid;place-items:center;pointer-events:auto;background:rgba(17,17,17,.55);cursor:pointer}
+.won .w{position:relative;width:min(92vw,620px);animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+.won svg{width:100%;display:block}
+.won .t{position:absolute;inset:0;display:grid;place-items:center;font:400 clamp(40px,8vw,82px)/.9 var(--fd);color:var(--black);text-transform:uppercase;transform:rotate(-6deg);text-align:center}
+.won .t small{display:block;font:800 18px var(--fc);letter-spacing:.1em;color:var(--black)}
+@keyframes pop{0%{transform:scale(.3) rotate(-14deg);opacity:0}70%{transform:scale(1.06) rotate(2deg);opacity:1}100%{transform:none}}
+</style>
+<section class="view" id="v-library" hidden>
+  <div class="hide">
+    <div class="hero">
+      <svg class="big" viewBox="0 0 640 262" role="img" aria-label="RE:VIEW by KXYU">
+        <polygon points="6,44 612,2 636,214 22,258" fill="#E60026"/><polygon points="6,44 612,2 636,214 22,258" fill="url(#htW)"/>
+        <polygon points="38,60 588,28 604,192 50,222" fill="#111" stroke="#fff" stroke-width="6"/>
+        <text x="70" y="178" font-family="Anton,Impact,'Arial Black',sans-serif" font-size="132" fill="#fff" transform="rotate(-4 320 130) skewX(-10)" textLength="500" lengthAdjust="spacingAndGlyphs">RE:VIEW</text>
+        <g transform="rotate(-6 490 208)"><polygon points="384,172 606,160 598,228 374,236" fill="#fff" stroke="#111" stroke-width="5"/><text x="404" y="218" font-family="Anton,Impact,sans-serif" font-size="44" fill="#111" textLength="172" lengthAdjust="spacingAndGlyphs">BY KXYU</text></g>
+        <polygon points="586,48 592,64 609,65 596,75 600,92 586,82 572,92 576,75 563,65 580,64" fill="#FFD600" stroke="#111" stroke-width="3"/>
+        <polygon points="24,22 28,32 39,33 30,40 33,51 24,45 15,51 18,40 9,33 20,32" fill="#fff"/>
+      </svg>
+      <div class="tag ransom" aria-label="Steal knowledge. Ace exams."><i class="a">S</i><i class="c">t</i><i class="b">e</i><i class="a">a</i><i class="d">l</i><i class="sp"></i><i class="b">K</i><i class="a">n</i><i class="c">o</i><i class="a">w</i><i class="d">l</i><i class="b">e</i><i class="c">d</i><i class="a">g</i><i class="b">e</i><i class="c">.</i><i class="sp"></i><i class="a">A</i><i class="c">c</i><i class="b">e</i><i class="sp"></i><i class="d">E</i><i class="a">x</i><i class="c">a</i><i class="b">m</i><i class="a">s</i><i class="c">.</i></div>
+      <div class="privacy">
+        <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 6 8v11c0 9 6 15 14 18 8-3 14-9 14-18V8z" fill="none" stroke="#fff" stroke-width="3"/><path d="M13 20l5 5 9-10" fill="none" stroke="#FFD600" stroke-width="4"/></svg>
+        <div><b>Local only</b><p>Your lesson is read and processed in this browser. Files are not uploaded to any server.</p></div>
+      </div>
+      <div class="privacy navinote" id="navNote" hidden>
+        <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15" fill="none" stroke="#FFD600" stroke-width="3" stroke-dasharray="5 4"/><path d="M20 9v12l7 5" stroke="#fff" stroke-width="3" fill="none"/></svg>
+        <div><b>Navigator online · Claude</b><p>Optional. Only when you press a Navigator button is that section's text sent to Claude, to write harder questions or explain a miss.</p></div>
+      </div>
+      <nav class="cmd" aria-label="Study tools">
+        <a href="#reviewer"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 4h14l6 6v18H6z" fill="none" stroke="#fff" stroke-width="2.5"/><path d="M10 14h12M10 19h12M10 24h8" stroke="#E60026" stroke-width="2.5"/></svg><span><b>Intel Report</b><small>Read the pink reviewer, export a Calling Card</small></span><span class="k">Reviewer</span></a>
+        <a href="#quiz"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 27 25 7M20 5l7 7M7 5l20 20M5 20l7 7" stroke="#fff" stroke-width="2.5" fill="none"/></svg><span><b>Battle Mode</b><small>Quiz yourself, seven ways</small></span><span class="k">Quiz</span></a>
+        <a href="#cards"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="8" width="16" height="20" fill="none" stroke="#fff" stroke-width="2.5" transform="rotate(-8 13 18)"/><rect x="12" y="4" width="16" height="20" fill="#E60026" stroke="#fff" stroke-width="2.5" transform="rotate(8 20 14)"/></svg><span><b>Skill Cards</b><small>Flip, say it, mark it</small></span><span class="k">Flashcards</span></a>
+        <a href="#images"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="10" fill="none" stroke="#fff" stroke-width="2.5"/><circle cx="16" cy="16" r="3" fill="#E60026"/><path d="M16 2v6M16 24v6M2 16h6M24 16h6" stroke="#fff" stroke-width="2.5"/></svg><span><b>Shadow Files</b><small>Name the lesson's pictures</small></span><span class="k">Image quiz</span></a>
+        <a href="#weak"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="12" fill="none" stroke="#fff" stroke-width="2.5"/><circle cx="16" cy="16" r="6" fill="none" stroke="#E60026" stroke-width="2.5"/><circle cx="16" cy="16" r="1.8" fill="#fff"/></svg><span><b>Target List</b><small>What you keep missing</small></span><span class="k">Weak spots</span></a>
+      </nav>
+    </div>
+    <div class="inf-wrap"><div class="inf">
+      <div class="hd"><h2>Infiltrate<small>Upload a lesson</small></h2><span class="chip red">Local processing</span></div>
+      <div class="zone" id="drop" role="group" aria-label="Upload area">
+        <span class="cross c1"></span><span class="cross c2"></span><span class="cross c3"></span><span class="cross c4"></span>
+        <svg viewBox="0 0 64 64" aria-hidden="true"><polygon points="32,4 40,22 60,24 45,37 50,58 32,47 14,58 19,37 4,24 24,22" fill="#E60026" stroke="#111" stroke-width="3"/><path d="M32 42V20M23 29l9-9 9 9" stroke="#fff" stroke-width="5" fill="none"/></svg>
+        <b>Drop the target file</b>
+        <p>Slides, a Word file, a PDF or notes. The text is kept word for word, sorted into the pink reviewer, then turned into battles.</p>
+        <div class="row" style="justify-content:center">
+          <label class="btn red" for="file">Choose file</label>
+          <input id="file" type="file" accept=".pptx,.docx,.pdf,.txt,.md,.json" multiple hidden>
+          <button class="btn" id="pasteBtn" aria-expanded="false">Paste notes</button>
+        </div>
+      </div>
+      <div class="fmts" aria-label="Supported formats"><span>.pptx PowerPoint</span><span>.docx Word</span><span>.pdf</span><span>.md Markdown</span><span>.txt</span><span>Pasted notes</span><span>.json shared lesson</span></div>
+      <div id="status" class="st" hidden role="status" aria-live="polite"><div class="lbl" id="stLbl"></div><div class="det" id="stDet"></div><div class="bar"><i id="stBar"></i></div></div>
+      <div class="paste" id="pasteBox" hidden>
+        <textarea id="pasteTxt" aria-label="Paste your notes" placeholder="# Week 3: Joins&#10;INNER JOIN: Only rows with a match in BOTH tables.&#10;LEFT JOIN: ALL rows from the left table + matching right rows.&#10;&#10;```&#10;SELECT * FROM a LEFT JOIN b ON a.id = b.a_id;&#10;```"></textarea>
+        <div class="row" style="margin-top:8px"><input id="pasteName" placeholder="Lesson name" aria-label="Lesson name"><button class="btn red" id="pasteGo">Make reviewer</button></div>
+        <p class="note">Write <b>Term: definition</b> on its own line, # for a section, ## for a topic, and ``` around code.</p>
+      </div>
+      <div class="row" style="margin-top:14px"><button class="btn sm" id="demoBtn">Try a sample lesson</button><span class="note" style="color:#555">Lesson 1 sample, text only</span></div>
+    </div></div>
+  </div>
+  <div class="saved">
+    <h2>Saved intel <small id="storeNote">Kept in this browser only · use Intel Exchange to send one to a classmate</small></h2>
+    <div class="files" id="decks"></div>
+  </div>
+</section>
+
+<style>
+.rvwrap{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+.rvhead{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.panel{background:var(--surface);padding:10px 12px;display:grid;gap:8px;border-top:4px solid var(--red)}
+.panel .pl{font:800 12px/1 var(--fc);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.panel .pl b{color:#fff;font-style:italic;font-size:15px;margin-right:6px}
+.tools{display:flex;gap:12px;flex-wrap:wrap;align-items:stretch}
+.listen{border-top-color:var(--white)}
+.listen select{background:var(--black);border:2px solid #fff;color:#fff;min-height:38px;padding:0 8px;font:600 14px var(--fb)}
+.listen .live{display:inline-flex;gap:3px;align-items:end;height:18px}.listen .live i{width:4px;background:var(--red);height:30%}
+.listen.on .live i{animation:eq .7s ease-in-out infinite alternate}.listen.on .live i:nth-child(2){animation-delay:.15s}.listen.on .live i:nth-child(3){animation-delay:.3s}
+@keyframes eq{to{height:100%}}
+.paper{background:#fff;color:#222;padding:clamp(16px,4vw,48px) clamp(14px,4vw,56px);box-shadow:14px 14px 0 var(--red);border:3px solid var(--white);margin-right:14px}
+@media(max-width:600px){.paper{margin-right:8px;box-shadow:8px 8px 0 var(--red)}}
+/* the pink reviewer: keep its own palette, independent from the app theme */
+.rv{--mag:#8E1B52;--pink:#C2185B;--soft:#FCE4EC;--soft2:#FDF2F6;--line:#ecd3de;--mute:#6d5b64;--head:#8E1B52;--ink:#22181d;color-scheme:light;max-width:900px;margin:0 auto;font-family:Arial,Inter,sans-serif;color:var(--ink);font-size:16px;line-height:1.55}
+.toc{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px;border-bottom:1px solid var(--line);margin-bottom:10px;scrollbar-width:thin}
+.toc a{flex:none;font-size:13px;font-weight:600;color:var(--pink);text-decoration:none;border:1px solid var(--line);border-radius:99px;padding:4px 10px;background:#faf6f8}
+.cover{text-align:center;padding:30px 0 10px}
+.cover h1{margin:0;color:var(--head);font-size:clamp(26px,4vw,38px);text-transform:uppercase;letter-spacing:-.01em;line-height:1.15}
+.cover .cr{color:var(--pink);font-weight:800;font-size:19px;margin-top:6px}
+.cover .dv{color:var(--pink);letter-spacing:2px;margin:6px 0 10px}
+.cover .ln{font-style:italic;color:var(--mute);font-size:14.5px;margin:2px 0}
+.banner{background:var(--mag);color:#fff;text-align:center;font-weight:800;text-transform:uppercase;padding:16px 18px;margin:34px 0 8px;font-size:16px;letter-spacing:.01em}
+.rv h3.sub{color:var(--head);font-size:21px;margin:26px 0 10px;padding-bottom:4px;border-bottom:2px solid var(--pink);font-family:Arial,Inter,sans-serif;letter-spacing:0;text-transform:none;line-height:1.2}
+.rv h4{color:var(--pink);margin:16px 0 6px;font-size:16px}
+.rv p{margin:6px 0 10px}
+.rv ul{margin:6px 0 12px;padding-left:22px}.rv li::marker{color:var(--pink)}
+.rt{width:100%;border-collapse:collapse;margin:8px 0 14px;font-size:14.5px}
+.rt th{background:var(--pink);color:#fff;text-align:left;padding:7px 10px;font-weight:700}
+.rt td{border:1px solid var(--line);padding:7px 10px;vertical-align:top}
+.rt tr:nth-child(even) td{background:var(--soft)}
+.rt td:first-child{font-weight:700;width:30%}
+.rt.wide td:first-child{width:auto}
+.key{background:var(--soft);border-left:5px solid var(--pink);padding:10px 12px;margin:10px 0 14px}
+.key b.k{color:var(--head)}
+.notes{background:var(--soft2);border-left:5px solid var(--mag);padding:10px 12px;margin:10px 0 14px;font-size:15px}
+.notes .lb{font-weight:800;color:var(--head);font-size:13px;letter-spacing:.02em}
+.notes p{margin:4px 0}
+.rv pre{background:#2b1d24;color:#ffe3ee;border-radius:10px;padding:12px 14px;font-size:14px;line-height:1.45}
+.figs{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin:8px 0 14px}
+.figs img{width:100%;height:150px;object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:8px}
+.rv .foot2{text-align:center;color:var(--mute);font-size:12px;margin-top:40px}
+@media(max-width:600px){.rt{font-size:13px}}
+@media print{.top,.foot,.rvhead,.toc,.toast,.won,.ovl{display:none!important}body{background:#fff}main{padding:0}.paper{box-shadow:none;border:0;padding:0;margin:0}.view.enter{animation:none}.banner,.rt th,.rt tr:nth-child(even) td,.key,.notes{-webkit-print-color-adjust:exact;print-color-adjust:exact}.rv h3.sub{break-after:avoid}.rt tr{break-inside:avoid}}
+</style>
+<section class="view" id="v-reviewer" hidden>
+  <div class="rvwrap">
+    <div class="rvhead">
+      <div><h1 class="ttl">Intel <em>Report</em></h1><p class="sub">Reviewer · exact wording from your lesson</p></div>
+      <div class="tools">
+        <div class="panel"><div class="pl"><b>Calling Card</b>Export</div><div class="row"><button class="btn sm red" id="exDocx">Word .docx</button><button class="btn sm" id="exPdf">PDF</button><button class="btn sm" id="exMd">Copy as text</button></div></div>
+        <div class="panel"><div class="pl"><b>Intel Exchange</b>Share lesson file</div><div class="row"><button class="btn sm" id="exJson">Export lesson file</button></div></div>
+        <div class="panel listen" id="listen"><div class="pl"><b>Listen Mode</b>Read aloud <span class="live" aria-hidden="true"><i></i><i></i><i></i></span></div><div class="row"><button class="btn sm" id="readSec" aria-label="Read the current section aloud">▶ Play section</button><button class="btn sm" id="readStop" aria-label="Stop reading">■ Stop</button><select id="rate" aria-label="Reading speed"><option value="0.8">0.8×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option></select></div></div>
+      </div>
+    </div>
+    <div class="paper" id="paper"><div id="rv"></div></div>
+  </div>
+</section>
+
+<style>
+.bt{max-width:980px;margin:0 auto}
+.bsel{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;margin-top:20px;align-items:start}
+@media(max-width:860px){.bsel{grid-template-columns:minmax(0,1fr)}}
+.modes{display:grid;gap:6px}
+.mode{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;text-align:left;border:0;background:var(--surface);color:#fff;padding:10px 18px;transform:skewX(var(--skew));transition:transform .1s,background .1s;border-left:6px solid transparent}
+.mode>*{transform:skewX(calc(var(--skew) * -1))}
+.mode:nth-child(odd){margin-right:22px}.mode:nth-child(even){margin-left:22px}
+.mode b{display:block;font:italic 800 24px/1 var(--fc);text-transform:uppercase}
+.mode small{display:block;font:600 13px/1.3 var(--fb);color:var(--mute);margin-top:2px}
+.mode .n{font:400 26px/1 var(--fd);color:var(--mute)}
+.mode:hover:not(:disabled){background:#2c2c2c;transform:skewX(var(--skew)) translateX(8px)}
+.mode.on{background:var(--white);color:var(--black);border-left-color:var(--red);box-shadow:8px 8px 0 var(--red)}
+.mode.on small{color:#444}.mode.on .n{color:var(--red)}
+.mode.navi{border:2px dashed var(--yellow);border-left-width:6px}
+.mode:disabled{opacity:.38;cursor:default}
+.brief{background:var(--white);color:var(--black);padding:20px;clip-path:polygon(0 0,100% 2%,100% 100%,3% 98%);position:sticky;top:150px}
+@media(max-width:860px){.brief{position:static}}
+.brief h3{margin:0;font:400 38px/.95 var(--fd);text-transform:uppercase;transform:rotate(-2deg);transform-origin:left}
+.brief .pl{font:800 13px/1.2 var(--fc);letter-spacing:.1em;text-transform:uppercase;color:var(--red);margin-top:6px}
+.brief p{margin:10px 0 14px;font-size:15px}
+.field{display:grid;gap:4px;margin-bottom:12px}
+.field label{font:800 13px var(--fc);letter-spacing:.08em;text-transform:uppercase}
+.field select{min-height:46px;border:3px solid var(--black);background:#fff;color:#111;padding:0 10px;font-size:16px;max-width:100%}
+.exam{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:center;border:3px solid var(--black);padding:10px 12px;margin-bottom:14px;cursor:pointer}
+.exam input{width:24px;height:24px;accent-color:#E60026}
+.exam b{display:block;font:italic 800 20px/1 var(--fc);text-transform:uppercase}
+.exam small{color:#444;font-size:13px}
+.exam:has(input:checked){background:var(--black);color:#fff}.exam:has(input:checked) small{color:#ccc}
+.brief .btn{border-color:var(--black)}
+.go{width:100%;min-height:58px;font-size:26px}
+.navbox{margin-top:12px;border:2px dashed var(--black);padding:10px 12px;font-size:14px}
+.navbox .btn{margin-top:8px}
+/* question */
+.hud{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;margin-bottom:14px}
+.qno{font:400 46px/.9 var(--fd);transform:rotate(-4deg);display:flex;align-items:baseline;gap:6px}
+.qno small{font:800 16px var(--fc);color:var(--mute);letter-spacing:.06em}
+.segs{display:flex;gap:3px;transform:skewX(var(--skew));height:16px}
+.segs i{flex:1;background:#333}.segs i.done{background:var(--white)}.segs i.cur{background:var(--red)}.segs i.hit{background:var(--ok)}.segs i.miss{background:var(--bad)}
+.hud .score{font:800 15px/1.2 var(--fc);letter-spacing:.06em;text-transform:uppercase;text-align:right}
+.hud .score b{display:block;font:400 26px/1 var(--fd);color:var(--yellow)}
+@media(max-width:600px){.hud{grid-template-columns:auto minmax(0,1fr)}.hud .score{grid-column:1/-1;text-align:left;display:flex;gap:8px;align-items:baseline}.qno{font-size:36px}}
+.qcard{position:relative;background:var(--surface);padding:22px 22px 20px;border-top:6px solid var(--red)}
+.qcard.exam-on{border-top-color:var(--white);background:#161616}
+.qtag{display:inline-block;font:800 13px/1 var(--fc);letter-spacing:.1em;text-transform:uppercase;background:var(--red);color:#fff;padding:5px 10px;transform:skewX(var(--skew))}
+.qtag.navi{background:var(--black);color:var(--yellow);border:2px dashed var(--yellow)}
+.qp{font:700 clamp(20px,2.4vw,25px)/1.3 var(--fb);margin:14px 0 14px;color:#fff}
+.qp em{font-style:normal;color:var(--yellow)}
+.stem{font-size:17px;background:var(--black);border-left:5px solid var(--white);padding:12px 14px;margin-bottom:16px;white-space:pre-wrap}
+pre.stem{font:15px/1.5 Consolas,'Courier New',monospace;color:#ffe9a8;overflow-x:auto;white-space:pre}
+.qimg{display:block;max-width:100%;max-height:380px;margin:0 auto 16px;background:#fff;border:4px solid #fff;box-shadow:8px 8px 0 var(--red);object-fit:contain}
+.opts{display:grid;gap:10px}
+.opt{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;border:0;background:var(--black);color:#fff;padding:12px 16px;font:500 16.5px/1.4 var(--fb);transform:skewX(-6deg);border-left:6px solid var(--white);transition:transform .1s,background .1s;min-height:56px}
+.opt>*{transform:skewX(6deg)}
+.opt .n{width:34px;height:34px;display:grid;place-items:center;background:var(--white);color:var(--black);font:400 20px/1 var(--fd)}
+.opt .m{font:800 14px var(--fc);letter-spacing:.08em;text-transform:uppercase}
+.opt:hover:not(:disabled){background:#2a2a2a;transform:skewX(-6deg) translateX(8px)}
+.opt.pick{background:var(--yellow);color:var(--black);border-left-color:var(--black)}
+.opt.ok{background:var(--ok);color:#06210f;border-left-color:#06210f}.opt.ok .n{background:#06210f;color:var(--ok)}
+.opt.bad{background:var(--bad);color:#2a0006;border-left-color:#2a0006}.opt.bad .n{background:#2a0006;color:var(--bad)}
+.opt:disabled{cursor:default}
+.typein{display:flex;gap:10px;flex-wrap:wrap}
+.typein input{flex:1;min-width:200px;min-height:52px;border:3px solid var(--white);background:var(--black);color:#fff;padding:0 14px;font-size:18px}
+.typein input:disabled{opacity:.7}
+.impact{position:absolute;right:-14px;top:-78px;width:clamp(120px,16vw,160px);pointer-events:none;animation:pop .45s cubic-bezier(.2,1.6,.4,1) both;z-index:3}
+.impact svg{display:block;width:100%}
+.impact span{position:absolute;inset:0;display:grid;place-items:center;font:400 clamp(22px,3vw,30px)/.9 var(--fd);text-transform:uppercase;transform:rotate(-10deg);text-align:center;color:var(--black)}
+.impact.miss span{color:#fff;font-size:clamp(20px,2.6vw,26px)}
+@media(max-width:600px){.impact{top:-64px;right:-6px;width:110px}}
+details.brk{margin-top:18px;background:var(--black);border-left:6px solid var(--white)}
+details.brk.ok{border-left-color:var(--ok)}details.brk.bad{border-left-color:var(--bad)}
+details.brk summary{cursor:pointer;padding:12px 14px;font:italic 800 20px/1 var(--fc);text-transform:uppercase;letter-spacing:.03em;display:flex;justify-content:space-between;gap:10px;list-style:none}
+details.brk summary::-webkit-details-marker{display:none}
+details.brk summary::after{content:"+";font-style:normal}details.brk[open] summary::after{content:"−"}
+details.brk .in{padding:0 16px 14px}
+.brk .ans{font-size:16px}.brk .ans b{color:var(--yellow);font:800 14px var(--fc);letter-spacing:.08em;text-transform:uppercase;display:block}
+.brk ul{margin:6px 0;padding-left:20px}.brk li{margin:5px 0}
+.brk .wl{font:800 14px var(--fc);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin-top:12px}
+.gold{margin-top:10px;background:var(--yellow);color:var(--black);padding:8px 12px;font-size:15px}
+.ai{white-space:pre-wrap;margin-top:12px;border:2px dashed var(--yellow);padding:10px 12px;font-size:15px}
+.ai .navl{display:block;font:800 13px var(--fc);letter-spacing:.1em;color:var(--yellow);margin-bottom:4px}
+.qnav{display:flex;justify-content:space-between;gap:10px;margin-top:16px;flex-wrap:wrap;align-items:center}
+.qnav .where{font-size:13.5px;color:var(--mute)}
+.examflag{display:flex;align-items:center;gap:10px;margin-bottom:12px;font:800 14px var(--fc);letter-spacing:.1em;text-transform:uppercase}
+.examflag i{flex:1;height:4px;background:repeating-linear-gradient(90deg,#fff 0 18px,transparent 18px 26px)}
+/* results */
+.res{position:relative;overflow:hidden;background:var(--white);color:var(--black);padding:28px 24px 24px;clip-path:polygon(0 0,100% 3%,100% 100%,0 97%)}
+.res .slash{position:absolute;right:-60px;top:-30px;width:340px;opacity:1;pointer-events:none}
+.res h2{margin:0;font:400 clamp(46px,8vw,90px)/.88 var(--fd);text-transform:uppercase;transform:rotate(-4deg);transform-origin:left;position:relative;animation:slam .4s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes slam{from{transform:translateX(-40px) rotate(-4deg) scale(1.3);opacity:0}to{transform:rotate(-4deg);opacity:1}}
+.res .pct{font:400 clamp(70px,12vw,130px)/.9 var(--fd);color:var(--red);position:relative;margin-top:14px}
+.res .of{font:800 20px var(--fc);letter-spacing:.06em;text-transform:uppercase;position:relative}
+.res .missed{display:grid;gap:8px;margin-top:20px;position:relative}
+.res .missed div{border-left:5px solid var(--red);background:#f2f2f2;padding:10px 12px;font-size:15px}
+.res .missed .you{color:#555}
+.res .btn{border-color:var(--black)}
+.res .btn:not(.red){background:#fff;color:#111}.res .btn:not(.red):hover{background:#111;color:#fff}
+</style>
+<section class="view" id="v-quiz" hidden><div class="bt" id="quiz"></div></section>
+
+<style>
+.sk{max-width:760px;margin:0 auto}
+.skc{perspective:1400px;margin:18px 0 0}
+.flip{position:relative;width:100%;min-height:340px;border:0;padding:0;background:none;display:grid;transform-style:preserve-3d;transition:transform .38s cubic-bezier(.3,.7,.2,1);text-align:center;color:inherit}
+.flip.on{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;padding:30px 28px;clip-path:polygon(4% 0,100% 0,100% 92%,96% 100%,0 100%,0 8%);min-height:340px}
+.face.f{background:var(--black);border:0;color:#fff;box-shadow:inset 0 0 0 4px #fff}
+.face.f .ring{position:absolute;inset:14px;border:3px solid var(--red);clip-path:inherit;pointer-events:none}
+.face.b{background:var(--white);color:var(--black);transform:rotateY(180deg)}
+.face .t{font:400 clamp(30px,5vw,48px)/1 var(--fd);text-transform:uppercase;letter-spacing:.01em;overflow-wrap:anywhere}
+.face.b .t{font-size:clamp(22px,3.4vw,30px);color:var(--red)}
+.face .d{font-size:18px;max-width:56ch;line-height:1.5;text-align:left}
+.face img{max-width:100%;max-height:230px;background:#fff;border:4px solid #fff}
+.face .h{font:800 13px var(--fc);letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.face.b .h{color:#555}
+.face .corner{position:absolute;top:18px;left:22px;font:400 22px var(--fd);color:var(--red)}
+.face .ht2{position:absolute;right:0;bottom:0;width:45%;height:45%;background-image:radial-gradient(rgba(230,0,38,.55) 1.4px,transparent 1.8px);background-size:8px 8px;clip-path:polygon(100% 0,100% 100%,0 100%);pointer-events:none}
+.skbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center}
+.keys{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;margin-top:14px;font-size:13.5px;color:var(--mute)}
+@media(max-width:600px){.flip,.face{min-height:300px}.face{padding:26px 18px}}
+</style>
+<section class="view" id="v-cards" hidden><div class="sk" id="cards"></div></section>
+
+<style>
+.files2{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:22px;margin-top:20px}
+.dos{position:relative;background:#e9e4da;color:#111;padding:30px 12px 12px;clip-path:polygon(0 18px,30% 18px,36% 0,100% 0,100% 100%,0 100%)}
+.dos .tab{position:absolute;top:2px;left:38%;font:800 13px var(--fc);letter-spacing:.1em;text-transform:uppercase}
+.dos .lbl{position:absolute;top:24px;left:-4px;background:var(--black);color:#fff;font:400 18px/1 var(--fd);padding:5px 10px;transform:rotate(-4deg);z-index:2}
+.dos .ph{background:#fff;border:2px solid #111;margin-top:18px;position:relative}
+.dos img{display:block;width:100%;height:200px;object-fit:contain;cursor:zoom-in}
+.dos .b{display:grid;gap:8px;margin-top:10px}
+.dos .btn{border-color:#111;background:#111;color:#fff}
+.dos .btn:hover{background:var(--red);color:#fff;border-color:var(--red)}
+.dos .btn.ghost{background:#fff;color:#111}
+.dos .ans{position:relative;background:#fff;border:2px solid #111;padding:10px 12px;font-size:14.5px}
+.dos .stamp{position:absolute;right:8px;top:-14px;font:400 16px/1 var(--fd);color:var(--red);border:3px solid var(--red);padding:3px 8px;transform:rotate(8deg);background:#fff}
+.dos .ans b{display:block;font-size:15.5px;margin-top:6px}
+.pill{display:inline-block;font:800 12px var(--fc);letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;background:var(--bad);color:#2a0006}
+.pill.ok{background:var(--ok);color:#06210f}
+.zoom{position:fixed;inset:0;background:rgba(10,10,10,.92);display:grid;place-items:center;z-index:90;padding:16px}
+.zoom img{max-width:100%;max-height:90vh;background:#fff;border:4px solid #fff}
+</style>
+<section class="view" id="v-images" hidden><div id="atlas"></div></section>
+
+<style>
+.tl{display:grid;gap:26px}
+.slabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;padding:0 14px 0 8px}
+@media(max-width:860px){.slabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.slab{background:var(--surface);padding:14px 16px;transform:skewX(-6deg);border-bottom:6px solid var(--white)}
+.slab>*{transform:skewX(6deg)}
+.slab b{display:block;font:400 clamp(40px,5vw,58px)/1 var(--fd)}
+.slab .nm{font:italic 800 19px/1 var(--fc);text-transform:uppercase;margin-top:4px}
+.slab small{display:block;font-size:13px;color:var(--mute);margin-top:2px}
+.slab.hot{background:var(--yellow);color:var(--black);border-bottom-color:var(--black)}.slab.hot small{color:#333}
+.slab.red{border-bottom-color:var(--red)}.slab.ok b{color:var(--ok)}
+.cta{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.tl h3{margin:0 0 10px;font:400 30px/1 var(--fd);text-transform:uppercase;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.tl h3 small{font:700 14px var(--fc);letter-spacing:.08em;color:var(--mute)}
+.bars{display:grid;gap:12px}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) 70px;gap:12px;align-items:center;font-size:14.5px}
+@media(max-width:600px){.bar{grid-template-columns:minmax(0,1fr) 70px}.bar .tr{grid-column:1/-1;order:3}}
+.bar .tr{height:18px;background:#2a2a2a;display:flex;transform:skewX(var(--skew));overflow:hidden}
+.bar .tr i{display:block;height:100%;animation:grow .5s ease-out both}
+@keyframes grow{from{transform:scaleX(0);transform-origin:left}}
+.bar .nn{font:400 20px var(--fd);text-align:right}
+.legend{display:flex;gap:14px;font-size:13px;color:var(--mute);margin-top:6px}.legend i{display:inline-block;width:12px;height:12px;margin-right:5px;vertical-align:-1px}
+.rivals{display:grid;gap:10px}
+.riv{display:grid;grid-template-columns:minmax(0,1fr) 64px minmax(0,1fr) auto;gap:8px;align-items:center;background:var(--surface);padding:10px 14px}
+.riv .a,.riv .b2{font:italic 800 19px/1.1 var(--fc);text-transform:uppercase}
+.riv .b2{text-align:right}
+.riv .vs{position:relative;width:64px;height:46px}.riv .vs svg{width:100%;height:100%}.riv .vs span{position:absolute;inset:0;display:grid;place-items:center;font:400 20px var(--fd);color:#111}
+@media(max-width:600px){.riv{grid-template-columns:minmax(0,1fr) 48px minmax(0,1fr)}.riv .pill{grid-column:1/-1;justify-self:start}.riv .vs{width:48px}}
+.wlist{display:grid;gap:8px}
+.wlist div{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;background:var(--surface);padding:10px 14px;border-left:5px solid var(--bad);font-size:15px}
+.wlist img{height:40px;vertical-align:middle;margin-right:8px;background:#fff}
+</style>
+<section class="view" id="v-weak" hidden><div id="weak"></div></section>
+
+</main>
+<footer class="foot"><div class="in">
+  <svg viewBox="0 0 640 262" role="img" aria-label="RE:VIEW by KXYU"><polygon points="38,60 588,28 604,192 50,222" fill="none" stroke="#B5B5B5" stroke-width="10"/><text x="70" y="178" font-family="Anton,Impact,sans-serif" font-size="132" fill="#B5B5B5" transform="rotate(-4 320 130) skewX(-10)" textLength="500" lengthAdjust="spacingAndGlyphs">RE:VIEW</text></svg>
+  <span>Designed &amp; Developed by KXYU</span>
+  <span>Steal knowledge. Ace exams.</span>
+</div></footer>
+<div class="toast" id="toast" hidden role="status"><span id="toastT"></span></div>
+<div class="ovl" id="ovl" hidden role="status" aria-live="polite"><div class="box">
+  <div class="spin" aria-hidden="true"><svg class="rays" viewBox="0 0 100 100"><polygon points="50.0,3.8 56.4,13.9 67.7,1.4 67.4,19.8 82.5,11.3 74.7,29.3 88.7,27.6 81.4,38.6 101.4,40.9 85.4,50.0 97.0,58.3 84.5,62.6 92.8,74.7 76.3,72.0 84.4,91.0 68.9,82.7 66.1,94.1 56.4,86.1 50.0,100.3 43.2,88.6 32.0,99.6 32.9,79.6 14.2,92.7 25.0,71.0 7.5,74.5 14.1,63.1 4.9,58.0 14.1,50.0 6.2,42.3 14.8,37.2 3.9,23.4 21.9,26.5 15.0,8.2 32.8,20.2 32.1,0.8 43.6,13.7" fill="#E60026"/></svg>
+  <svg class="rv" viewBox="0 0 100 100"><polygon points="12,20 86,12 88,80 16,88" fill="#111" stroke="#fff" stroke-width="4"/><text x="22" y="72" font-family="Anton,Impact,sans-serif" font-size="56" fill="#fff" transform="skewX(-10) rotate(-4 50 50)" textLength="60" lengthAdjust="spacingAndGlyphs">RV</text></svg></div>
+  <div class="msg" id="ovlMsg">Acquiring intel…</div>
+  <div class="bar"><i id="ovlBar"></i></div>
+  <div class="det" id="ovlDet"></div>
+</div></div>
+
+<script type="application/json" id="demo">{"id": "b654q0wymxj8b4tp", "name": "Sample lesson", "source": "pptx", "created": 1797008240941, "title": "Animation, Integration, and Multimedia in Gaming Industry", "lines": ["Lesson 1 – CTADMUSL – Advanced Multimedia Systems"], "objectives": ["At the end of the lesson, the students will gain knowledge and understanding about:", "History of Multimedia in Gaming Industry", "Concepts of Multimedia Integration in Game Development", "Review of 2D and 3D Animation and Design"], "sections": [{"title": "History of Multimedia in Gaming Industry", "label": "Learning Outcome # 1", "subs": [{"key": "early era 1950s 1970s foundations of digital gaming", "title": "Early Era (1950s–1970s): Foundations of Digital Gaming", "blocks": [{"t": "pairs", "head": ["Topic", "Description"], "rows": [["Text and Simple Graphics", "The origins of gaming multimedia began with computer experiments. Spacewar! (1962), created by Steve Russell on a PDP-1 computer, was one of the first interactive games, using basic vector graphics on an oscilloscope display. It lacked sound or color but introduced real-time visuals and player control."]]}, {"t": "notes", "lines": ["The \"golden age\" of arcade games (late 1970s-early 1980s) saw the introduction of color graphics (e.g., Galaxian, 1979, was the first successful RGB color game) and simple, looping background music and sound effects in games like Space Invaders and Pac-Man."]}, {"t": "pairs", "head": ["Topic", "Description"], "rows": [["Arcade Pioneers", "Games like Computer Space (1971) and Pong (1972) by Atari shifted to raster graphics on screens, adding simple sound effects (beeps) and monochromatic visuals. These laid the groundwork for multimedia by combining visuals with auditory feedback, though still primitive."]]}], "imgs": []}, {"key": "1980s explosion of 2d graphics and sound", "title": "1980s: Explosion of 2D Graphics and Sound", "blocks": [{"t": "pairs", "head": ["Topic", "Description"], "rows": [["8-Bit Revolution", "The 1980s saw the rise of home consoles like the Atari 2600 and Nintendo Entertainment System (NES, 1985). Games such as Pac-Man (1980) and Super Mario Bros. (1985) featured colorful 2D sprites, tile-based backgrounds, and chiptune music composed on limited hardware (e.g., using programmable sound generators). Sound effects became integral, with early synthesizers enabling dynamic audio."]]}], "imgs": []}, {"key": "1980s early 1990s explosion of 2d graphics and sound", "title": "1980s – early 1990s: Explosion of 2D Graphics and Sound", "blocks": [{"t": "notes", "lines": ["**The 8-bit and 16-bit Eras (1980s-early 1990s)**", "Improved Graphics and Sound:", "Consoles like the Nintendo Entertainment System (NES) and the Super Nintendo Entertainment System (SNES) introduced more sophisticated graphics (sprites and backgrounds) and improved sound capabilities."]}, {"t": "notes", "lines": ["Narratives and Characters:", "Games began incorporating more developed narratives and identifiable characters, using simple visuals and limited text to drive storylines, which helped the industry rebound after the 1983 crash."]}], "imgs": []}, {"key": "1980s explosion of 2d graphics and sound", "title": "1980s: Explosion of 2D Graphics and Sound", "blocks": [{"t": "pairs", "head": ["Topic", "Description"], "rows": [["Multimedia Expansion", "The introduction of cartridges allowed for more complex assets. Games like The Legend of Zelda (1986) integrated storytelling with visuals, sound, and basic interactivity. CD-ROM technology emerged late in the decade, hinting at future capacities for larger media files."]]}], "imgs": []}, {"key": "1990s 3d graphics audio and interactive media", "title": "1990s: 3D Graphics, Audio, and Interactive Media", "blocks": [{"t": "pairs", "head": ["Topic", "Description"], "rows": [["3D Breakthroughs", "Doom (1993) by id Software pioneered 3D environments with texture-mapped walls and real-time rendering, revolutionizing visuals. Consoles like the Sega Saturn (1994) and Sony PlayStation (1994) brought polygonal 3D models, enabling games like Tomb Raider (1996) with detailed character animations and cinematic cutscenes."], ["Audio and Video Integration", "CD-ROMs enabled uncompressed audio tracks, voice acting, and full-motion video (FMV). Titles like Myst (1993) used interactive video for puzzle-solving, while Resident Evil (1996) blended horror visuals with ambient sound design. Online multiplayer began with Quake (1996), adding real-time voice chat and networked multimedia."], ["Cultural Impact", "This era popularized multimedia as a core selling point, with games like Final Fantasy VII (1997) featuring orchestral scores and branching narratives."]]}], "imgs": []}, {"key": "2000s high definition and sensory immersion", "title": "2000s: High-Definition and Sensory Immersion", "blocks": [{"t": "pairs", "head": ["Topic", "Description"], "rows": [["HD and Advanced Graphics", "The Xbox 360 (2005) and PlayStation 3 (2006) introduced high-definition resolutions, shader effects, and physics-based simulations. Games like Halo 3 (2007) featured dynamic lighting, particle effects, and surround sound, pushing multimedia boundaries."], ["Motion and Touch Controls", "Nintendo Wii (2006) and DS (2004) integrated motion sensors and touchscreens, syncing physical input with visuals and haptic feedback. This era saw procedural audio (e.g., adaptive music in games like The Elder Scrolls IV: Oblivion, 2006) and massive multiplayer online (MMO) worlds like World of Warcraft (2004), which streamed live media for millions."], ["Multimedia Convergence", "Blu-ray discs allowed for high-fidelity video cutscenes, as in Metal Gear Solid 4 (2008), blending film-like production with gameplay."]]}], "imgs": []}, {"key": "2010s present vr ai and streaming", "title": "2010s–Present: VR, AI, and Streaming", "blocks": [{"t": "pairs", "head": ["Topic", "Description"], "rows": [["Virtual and Augmented Reality", "Oculus Rift (2016) and HTC Vive brought immersive 3D worlds with 360-degree audio. Games like Beat Saber (2018) use VR for interactive multimedia, while AR titles like Pokémon GO (2016) overlay digital elements on real-world visuals via mobile cameras."], ["AI and Procedural Generation", "AI-driven tools enhanced animations and audio, as in No Man's Sky (2016), where procedural worlds generate dynamic visuals and soundscapes. Deep learning improved lip-syncing and voice synthesis in games like Cyberpunk 2077 (2020)."], ["Cloud and Esports Era", "Cloud gaming platforms like Google Stadia (2019) and Xbox Cloud Gaming stream high-quality multimedia without local hardware. Esports titles like Fortnite (2017) integrate live streaming, user-generated content, and cross-platform audio-visual effects. Recent advancements include ray tracing for photorealistic lighting (e.g., in Cyberpunk 2077) and AI-generated assets."], ["Current Trends", "The industry emphasizes accessibility, with multimedia supporting diverse inputs (e.g., voice commands in games like The Legend of Zelda: Breath of the Wild). Sustainability is emerging, with optimized rendering to reduce energy use."]]}], "imgs": []}, {"key": "history of multimedia in gaming industry", "title": "History of Multimedia in Gaming Industry", "blocks": [{"t": "p", "text": "The history reflects technological leaps—from simple pixels to AI-enhanced simulations—driven by innovators like Shigeru Miyamoto and hardware advancements. Multimedia has evolved from novelty to necessity, enabling storytelling and immersion."}], "imgs": []}]}, {"title": "Concepts of Multimedia Integration in Game Development", "label": "Learning Outcome # 2", "subs": [{"key": "multimedia integration in game development", "title": "Multimedia Integration in Game Development", "blocks": [{"t": "p", "text": "Multimedia integration refers to combining various media types (audio, video, images, text, and animations) into a cohesive game environment. The goal is to enhance storytelling, user engagement, and realism. For instance, a game might sync background music with on-screen action, overlay UI text on 3D graphics, or trigger video cutscenes during key plot points."}, {"t": "h", "text": "Key principles"}, {"t": "pairs", "head": ["Topic", "Description"], "rows": [["Synchronicity", "Media elements must align in time and space (e.g., sound effects matching visual events)."], ["Interactivity", "Players interact with multimedia, like choosing dialogue options that change audio cues."], ["Optimization", "Balancing quality with performance to avoid lag on different devices."]]}], "imgs": []}, {"key": "core multimedia components", "title": "Core Multimedia Components", "blocks": [{"t": "pairs", "head": ["Topic", "Description"], "rows": [["These components are often layered", "a 3D graphic might include animated textures, overlaid with text and sound.**"]]}, {"t": "table", "head": ["Component", "Description", "Examples in Games"], "rows": [["Audio", "Soundtracks, sound effects, voiceovers, and ambient noise.", "Background music that intensifies during boss fights (e.g., in The Legend of Zelda)."], ["Video", "Cutscenes, cinematics, or live-action footage.", "Pre-rendered videos for story sequences (e.g., Final Fantasy series)."], ["Graphics/Images", "2D/3D models, textures, sprites, and UI elements.", "Character models with dynamic lighting (e.g., Uncharted series)."], ["Text", "Subtitles, dialogue, menus, and HUD (heads-up display).", "Interactive text choices in RPGs (e.g., The Witcher)."], ["Animations", "Motion graphics, particle effects, and procedural animations.", "Fluid character movements synced with audio (e.g., Assassin's Creed)."]]}], "imgs": []}, {"key": "integration techniques", "title": "Integration Techniques", "blocks": [{"t": "pairs", "head": ["Topic", "Description"], "rows": [["Asset Pipelines", "Import and process media files (e.g., converting audio to compressed formats like MP3 or OGG for efficiency)."]]}, {"t": "p", "text": "Asset Pipeline"}, {"t": "pairs", "head": ["Topic", "Description"], "rows": [["Real-Time Rendering", "Use engines to render graphics and audio on-the-fly, ensuring smooth playback (e.g., ray tracing for realistic lighting)."], ["Event-Driven Systems", "Trigger media based on player actions, like playing a sound effect when a button is pressed."], ["Cross-Platform Adaptation", "Optimize for different devices (e.g., scaling video resolution for mobile vs. PC)."], ["Accessibility", "Add features like subtitles for audio or colorblind-friendly visuals."]]}], "imgs": []}, {"key": "tools and engines for integration", "title": "Tools and Engines for Integration", "blocks": [{"t": "pairs", "head": ["Topic", "Description"], "rows": [["Unity", "Supports audio mixing, video playback, and shader graphs for graphics. Great for indie games."], ["Unreal Engine", "Offers advanced rendering (e.g., Lumen for global illumination) and Blueprint scripting for multimedia events."], ["Godot", "Open-source, with built-in support for 2D/3D assets and audio buses."], ["GameMaker Studio 2", "A cross-platform game engine developed by YoYo Games. It offers a streamlined development process so you can take your idea from concept to finished game."], ["Specialized Tools", "Wwise for interactive audio, Blender for 3D modeling, or Audacity for sound editing."]]}], "imgs": []}, {"key": "challenges and best practices", "title": "Challenges and Best Practices", "blocks": [{"t": "h", "text": "Challenges"}, {"t": "pairs", "head": ["Topic", "Description"], "rows": [["Performance Issues", "High-res videos can cause frame drops; solution: stream assets or use LOD (level of detail) for graphics."], ["File Size", "Multimedia bloats game files; compress assets (e.g., using JPEG for images)."], ["Cross-Media Sync", "Mismatched timing; use timelines in engines to align elements."], ["Legal/Ethical", "Ensure licensed media to avoid copyright issues."]]}, {"t": "h", "text": "Best practices"}, {"t": "list", "items": ["Test on multiple platforms early.", "Prioritize user experience—e.g., allow audio muting."]}, {"t": "pairs", "head": ["Topic", "Description"], "rows": [["Iterate based on feedback", "Use analytics to see if multimedia enhances retention."]]}], "imgs": []}]}, {"title": "Review of 2D and 3D Animation and Design", "label": "Learning Outcome # 3", "subs": [{"key": "review of 2d and 3d animation and design", "title": "Review of 2D and 3D animation and Design", "blocks": [{"t": "p", "text": "This topic provides a comprehensive review of 2D and 3D animation and design, comparing their techniques, tools, strengths, and applications. We'll explore how these methods create visual storytelling, with a focus on game development and multimedia. By the end, you'll understand when to choose one over the other and how to apply them effectively."}], "imgs": []}, {"key": "overview of animation and design", "title": "Overview of Animation and Design", "blocks": [{"t": "p", "text": "Animation brings static designs to life through motion, while design encompasses the creation of visual elements like characters, environments, and interfaces."}, {"t": "pairs", "head": ["Topic", "Description"], "rows": [["2D Animation", "Works in two dimensions (flat planes), using frames or vectors. It's like traditional hand-drawn cartoons."], ["3D Animation", "Operates in three dimensions, modeling objects in space with depth, lighting, and physics."]]}, {"t": "p", "text": "Both are used in films, games, ads, and apps, but they differ in complexity, realism, and workflow. This review evaluates them based on ease of use, visual fidelity, performance, and creative flexibility."}], "imgs": []}, {"key": "2d animation and design", "title": "2D Animation and Design", "blocks": [{"t": "p", "text": "2D focuses on simplicity and style, often evoking nostalgia or stylized aesthetics."}, {"t": "h", "text": "Key Techniques"}, {"t": "pairs", "head": ["Topic", "Description"], "rows": [["Frame-by-Frame", "Drawing each frame manually (e.g., flipbook style)."], ["Tweening", "Software interpolates between keyframes for smooth motion."], ["Vector-Based", "Uses scalable graphics (e.g., SVG) for clean, resolution-independent designs."], ["Rigging", "Attaching bones to characters for poseable animations."]]}, {"t": "h", "text": "Tools and Software"}, {"t": "pairs", "head": ["Topic", "Description"], "rows": [["Adobe Animate", "Ideal for web animations and cartoons."], ["Toon Boom Harmony", "Professional tool for 2D films and games."], ["Blender (2D Mode)", "Free alternative for basic 2D work."], ["Procreate or Photoshop", "For digital painting and design."]]}, {"t": "list", "items": ["Applications", "Common in indie games, UI animations, and educational content. Example: Celeste's hand-drawn style enhances emotional storytelling."]}], "imgs": []}, {"key": "3d animation and design", "title": "3D Animation and Design", "blocks": [{"t": "p", "text": "3D adds realism through depth, shadows, and physics, simulating real-world environments."}, {"t": "h", "text": "Key Techniques"}, {"t": "pairs", "head": ["Topic", "Description"], "rows": [["Modeling", "Creating 3D meshes (e.g., polygons) for objects."], ["Texturing and Shading", "Applying materials and lighting for realism."], ["Rigging and Animation", "Using skeletons and motion capture for lifelike movements."], ["Rendering", "Generating final images/videos, often with ray tracing for accurate light simulation."]]}, {"t": "h", "text": "Pros and Cons"}, {"t": "pairs", "head": ["Topic", "Description"], "rows": [["Pros", "High realism, immersive depth, and scalability for complex scenes (e.g., The Witcher 3's detailed worlds). Supports procedural generation and VR."], ["Cons", "Steeper learning curve, higher computational demands (requires powerful GPUs), longer production times. Performance: Can strain devices if not optimized."], ["Applications", "Dominates AAA games, CGI films, and simulations. Example: Spider-Man (2018) uses 3D for fluid web-slinging animations."]]}], "imgs": []}, {"key": "summary and conclusion", "title": "Summary and Conclusion", "blocks": [{"t": "p", "text": "In summary, the history, integration concepts, and animation reviews reveal multimedia as the lifeblood of modern gaming, evolving from novelty to necessity. This synergy not only entertains but also pushes creative boundaries, making games more accessible and engaging. As technology advances, expect even deeper integrations, like AI-driven animations."}], "imgs": []}]}], "images": [], "ai": []}</script>
+<script>
+{
+/* ---------- basics ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const md = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+const plain = s => String(s ?? '').replace(/\*\*/g, '');
+const wc = s => (plain(s).trim().match(/\S+/g) || []).length;
+const norm = s => plain(s).toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+const hash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); };
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const DAY = 864e5;
+const LIB = {
+  jszip: 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js',
+  docx: 'https://cdn.jsdelivr.net/npm/docx@9.8.1/dist/index.iife.js',
+  pdf: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.2.108/build/pdf.min.mjs',
+  pdfw: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@6.2.108/build/pdf.worker.min.mjs'
+};
+const S = { decks: [], deck: null, stats: {}, conf: {}, ai: null, tts: null, dl: null, inClaude: !!window.claude, quiz: null, cards: null, hist: {}, sessions: [] };
+
+function toast(t, ms = 3200) { const el = $('#toast'); $('#toastT').textContent = t; el.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => el.hidden = true, ms); }
+function loadScript(u) { return new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = () => no(new Error('Could not load a library (' + u.split('/npm/')[1] + '). Check your internet connection.')); document.head.append(s); }); }
+async function getZip() { if (!window.JSZip) await loadScript(LIB.jszip); return window.JSZip; }
+async function getDocx() { if (!window.docx) await loadScript(LIB.docx); return window.docx; }
+async function getPdf() { const lib = await import(LIB.pdf); if (!globalThis.pdfjsWorker) await import(LIB.pdfw); return lib; }
+
+/* ---------- storage (IndexedDB, falls back to memory) ---------- */
+const store = {
+  db: null, mem: { decks: {}, kv: {} }, ok: true,
+  async open() {
+    if (this.db || !this.ok) return this.db;
+    try {
+      this.db = await new Promise((ok, no) => { const r = indexedDB.open('study-reviewer', 1); r.onupgradeneeded = () => { r.result.createObjectStore('decks', { keyPath: 'id' }); r.result.createObjectStore('kv'); }; r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+    } catch (e) { this.ok = false; }
+    return this.db;
+  },
+  async run(name, mode, fn) {
+    const d = await this.open();
+    if (!d) return fn(null);
+    return new Promise((ok, no) => { const t = d.transaction(name, mode); const r = fn(t.objectStore(name)); t.oncomplete = () => ok(r && r.result); t.onerror = () => no(t.error); });
+  },
+  async decks() { const r = await this.run('decks', 'readonly', s => s ? s.getAll() : null); return r || Object.values(this.mem.decks); },
+  async putDeck(d) { await this.run('decks', 'readwrite', s => s ? s.put(d) : (this.mem.decks[d.id] = d, null)); },
+  async delDeck(id) { await this.run('decks', 'readwrite', s => s ? s.delete(id) : (delete this.mem.decks[id], null)); },
+  async get(k) { const r = await this.run('kv', 'readonly', s => s ? s.get(k) : null); return r ?? this.mem.kv[k]; },
+  async set(k, v) { await this.run('kv', 'readwrite', s => s ? s.put(v, k) : (this.mem.kv[k] = v, null)); }
+};
+const pref = { get(k, d) { try { return localStorage.getItem('sr.' + k) ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('sr.' + k, v); } catch (e) {} } };
+
+/* ---------- images ---------- */
+async function shrink(blob, max = 1100) {
+  try {
+    const url = URL.createObjectURL(blob);
+    const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = url; });
+    let w = img.naturalWidth, h = img.naturalHeight;
+    if (w < 60 || h < 60) { URL.revokeObjectURL(url); return null; }
+    const k = Math.min(1, max / Math.max(w, h)); w = Math.round(w * k); h = Math.round(h * k);
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(img, 0, 0, w, h);
+    URL.revokeObjectURL(url);
+    return { src: c.toDataURL('image/jpeg', 0.8), w, h };
+  } catch (e) { return null; }
+}
+
+/* ---------- XML helpers ---------- */
+const parseXml = t => new DOMParser().parseFromString(t, 'application/xml');
+const kids = (el, name) => el ? [...el.children].filter(c => c.nodeName === name) : [];
+const kid = (el, name) => kids(el, name)[0];
+const all = (el, name) => el ? [...el.getElementsByTagName(name)] : [];
+function resolvePath(dir, t) { if (t.startsWith('/')) return t.slice(1); const out = []; for (const s of (dir + t).split('/')) { if (s === '..') out.pop(); else if (s && s !== '.') out.push(s); } return out.join('/'); }
+async function zipRels(zip, part) {
+  const dir = part.replace(/[^/]+$/, ''), f = zip.file(dir + '_rels/' + part.split('/').pop() + '.rels'), m = {};
+  if (!f) return m;
+  for (const r of all(parseXml(await f.async('string')), 'Relationship')) m[r.getAttribute('Id')] = { type: r.getAttribute('Type') || '', target: r.getAttribute('TargetMode') === 'External' ? null : resolvePath(dir, r.getAttribute('Target')) };
+  return m;
+}
+const MONO = /consol|courier|mono|menlo|code|lucida console/i;
+function joinRuns(runs) {
+  // runs: [{t, b}] -> text with **bold** marks, merged
+  let out = '', cur = null, buf = '';
+  const flush = () => { if (!buf) return; const t = buf; if (cur && t.trim()) { const lead = t.match(/^\s*/)[0], tail = t.match(/\s*$/)[0]; out += lead + '**' + t.trim() + '**' + tail; } else out += t; buf = ''; };
+  for (const r of runs) { if (r.b !== cur) { flush(); cur = r.b; } buf += r.t; }
+  flush();
+  return out.replace(/\*\*\s*\*\*/g, ' ').replace(/[ \t ]+/g, ' ').trim();
+}
+const allBold = t => /^\*\*[^*]+\*\*:?$/.test(t.trim());
+
+/* ---------- PPTX ---------- */
+async function parsePptx(buf, prog) {
+  const JSZip = await getZip(); const zip = await JSZip.loadAsync(buf);
+  const pres = parseXml(await zip.file('ppt/presentation.xml').async('string'));
+  const prels = await zipRels(zip, 'ppt/presentation.xml');
+  const ids = all(pres, 'p:sldId').map(e => e.getAttribute('r:id')).filter(r => prels[r]);
+  const slides = [], mediaCount = {};
+  for (const [i, rid] of ids.entries()) {
+    prog((i + 1) / ids.length * 0.7, 'Reading slide ' + (i + 1) + ' of ' + ids.length);
+    const path = prels[rid].target, rels = await zipRels(zip, path);
+    const doc = parseXml(await zip.file(path).async('string'));
+    const shapes = [];
+    const textOf = body => kids(body, 'a:p').map(p => {
+      const runs = []; let mono = false, n = 0;
+      for (const r of p.children) {
+        if (r.nodeName === 'a:r' || r.nodeName === 'a:fld') {
+          const pr = kid(r, 'a:rPr'), t = kid(r, 'a:t')?.textContent || '';
+          const b = !!pr && (pr.getAttribute('b') === '1' || pr.getAttribute('b') === 'true');
+          const face = kid(pr, 'a:latin')?.getAttribute('typeface') || '';
+          if (t.trim()) { n++; if (MONO.test(face)) mono = true; }
+          runs.push({ t, b });
+        } else if (r.nodeName === 'a:br') runs.push({ t: '\n', b: false });
+      }
+      const lvl = +(kid(p, 'a:pPr')?.getAttribute('lvl') || 0);
+      return { text: joinRuns(runs), lvl, mono: mono && n > 0 };
+    }).filter(p => plain(p.text).trim());
+    const walk = node => {
+      for (const el of node.children) {
+        const nm = el.nodeName;
+        if (nm === 'p:sp') {
+          const ph = all(el, 'p:ph')[0], tx = kid(el, 'p:txBody');
+          if (tx) { const paras = textOf(tx); if (paras.length) shapes.push({ k: 'text', ph: ph ? (ph.getAttribute('type') || 'body') : '', paras }); }
+        } else if (nm === 'p:grpSp') walk(el);
+        else if (nm === 'p:pic') {
+          const blip = all(el, 'a:blip')[0], r = blip && rels[blip.getAttribute('r:embed')];
+          if (r && r.target) shapes.push({ k: 'pic', target: r.target });
+        } else if (nm === 'p:graphicFrame') {
+          const tbl = all(el, 'a:tbl')[0];
+          if (tbl) {
+            const rows = kids(tbl, 'a:tr').map(tr => kids(tr, 'a:tc').map(tc => textOf(kid(tc, 'a:txBody') || tc).map(p => plain(p.text)).join(' ').trim()));
+            if (rows.length) shapes.push({ k: 'table', rows });
+          }
+        }
+      }
+    };
+    walk(all(doc, 'p:spTree')[0] || doc.documentElement);
+    let notes = [];
+    const nrel = Object.values(rels).find(r => /\/notesSlide$/.test(r.type));
+    if (nrel && zip.file(nrel.target)) {
+      const nd = parseXml(await zip.file(nrel.target).async('string'));
+      for (const sp of all(nd, 'p:sp')) {
+        const ph = all(sp, 'p:ph')[0];
+        if (ph && (ph.getAttribute('type') || 'body') === 'body') notes.push(...textOf(kid(sp, 'p:txBody')).map(p => p.text));
+      }
+    }
+    shapes.filter(s => s.k === 'pic').forEach(s => mediaCount[s.target] = (mediaCount[s.target] || 0) + 1);
+    slides.push({ shapes, notes });
+  }
+  // decoration = same picture on many slides
+  const deco = t => mediaCount[t] >= Math.max(3, slides.length * 0.25);
+  const cache = {}, units = [];
+  for (const [i, s] of slides.entries()) {
+    prog(0.7 + (i + 1) / slides.length * 0.3, 'Collecting pictures ' + (i + 1) + ' of ' + slides.length);
+    let title = '', titleIdx = -1;
+    s.shapes.forEach((sh, j) => { if (titleIdx < 0 && sh.k === 'text' && /title/i.test(sh.ph)) { titleIdx = j; } });
+    if (titleIdx < 0) titleIdx = s.shapes.findIndex(sh => sh.k === 'text' && sh.paras.length === 1 && wc(sh.paras[0].text) <= 14 && allBold(sh.paras[0].text));
+    if (titleIdx >= 0) title = plain(s.shapes[titleIdx].paras.map(p => p.text).join(' ')).replace(/\s+/g, ' ').trim();
+    const u = { title, paras: [], tables: [], images: [], notes: s.notes, kind: 'slide', n: i + 1 };
+    for (const [j, sh] of s.shapes.entries()) {
+      if (j === titleIdx) continue;
+      if (sh.k === 'text') { if (sh.ph === 'sldNum' || sh.ph === 'dt' || sh.ph === 'ftr') continue; u.paras.push(...sh.paras); u.paras.push({ brk: true }); }
+      else if (sh.k === 'table') u.tables.push(sh.rows);
+      else if (sh.k === 'pic' && !deco(sh.target) && !/\.(emf|wmf|tiff?)$/i.test(sh.target)) {
+        if (!(sh.target in cache)) { const f = zip.file(sh.target); cache[sh.target] = f && (await f.async('uint8array')).length > 5000 ? await shrink(new Blob([await f.async('uint8array')])) : null; }
+        if (cache[sh.target]) u.images.push(cache[sh.target]);
+      }
+    }
+    if (!u.title) { const p = u.paras.find(p => !p.brk); if (p && wc(p.text) <= 10) { u.title = plain(p.text); u.paras.splice(u.paras.indexOf(p), 1); } }
+    units.push(u);
+  }
+  return units;
+}
+
+/* ---------- DOCX ---------- */
+async function parseDocx(buf, prog, name) {
+  const JSZip = await getZip(); const zip = await JSZip.loadAsync(buf);
+  const doc = parseXml(await zip.file('word/document.xml').async('string'));
+  const rels = await zipRels(zip, 'word/document.xml');
+  const styles = {};
+  if (zip.file('word/styles.xml')) for (const st of all(parseXml(await zip.file('word/styles.xml').async('string')), 'w:style')) {
+    const id = st.getAttribute('w:styleId'), nm = (kid(st, 'w:name')?.getAttribute('w:val') || '').toLowerCase(), ol = all(st, 'w:outlineLvl')[0];
+    styles[id] = nm === 'title' ? 0 : /^heading (\d)/.test(nm) ? +nm.match(/\d/)[0] : ol ? +ol.getAttribute('w:val') + 1 : null;
+  }
+  const units = []; let u = null; const imgCache = {};
+  const start = (title, level) => { u = { title, paras: [], tables: [], images: [], notes: [], kind: 'h', level }; units.push(u); };
+  const ensure = () => { if (!u) start(name, 2); };
+  const paraInfo = async p => {
+    const runs = []; let mono = false, imgs = [];
+    for (const r of all(p, 'w:r')) {
+      const pr = kid(r, 'w:rPr'), bEl = kid(pr, 'w:b');
+      const b = !!bEl && !/^(0|false)$/.test(bEl.getAttribute('w:val') || '');
+      if (MONO.test(kid(pr, 'w:rFonts')?.getAttribute('w:ascii') || '')) mono = true;
+      for (const c of r.children) {
+        if (c.nodeName === 'w:t') runs.push({ t: c.textContent, b });
+        else if (c.nodeName === 'w:tab') runs.push({ t: ' ', b });
+        else if (c.nodeName === 'w:br' || c.nodeName === 'w:cr') runs.push({ t: ' ', b });
+      }
+      for (const bl of all(r, 'a:blip')) { const rr = rels[bl.getAttribute('r:embed')]; if (rr && rr.target && zip.file(rr.target)) { if (!(rr.target in imgCache)) { const data = await zip.file(rr.target).async('uint8array'); imgCache[rr.target] = data.length > 5000 ? await shrink(new Blob([data])) : null; } if (imgCache[rr.target]) imgs.push(imgCache[rr.target]); } }
+    }
+    const ppr = kid(p, 'w:pPr'), sid = kid(ppr, 'w:pStyle')?.getAttribute('w:val');
+    const ol = kid(ppr, 'w:outlineLvl');
+    const level = ol ? +ol.getAttribute('w:val') + 1 : (sid in styles ? styles[sid] : (/^heading(\d)$/i.test(sid || '') ? +sid.slice(-1) : /^title$/i.test(sid || '') ? 0 : null));
+    const lvl = +(all(ppr, 'w:ilvl')[0]?.getAttribute('w:val') || 0);
+    const list = !!all(ppr, 'w:numPr').length;
+    return { text: joinRuns(runs), level, lvl, list, mono, imgs };
+  };
+  const body = all(doc, 'w:body')[0], kidsB = [...body.children];
+  const isBanner = el => { if (el.nodeName !== 'w:tbl') return false; const tr = kids(el, 'w:tr'); if (tr.length !== 1 || kids(tr[0], 'w:tc').length !== 1) return false; const t = [...el.getElementsByTagName('w:t')].map(x => x.textContent).join('').trim(); return t && wc(t) <= 16; };
+  const bannerMode = kidsB.filter(isBanner).length >= 2; // pink-reviewer style: banners are sections, Heading 1 is a topic
+  let seenHead = false;
+  for (const [i, el] of kidsB.entries()) {
+    if (i % 20 === 0) prog(i / kidsB.length, 'Reading the document');
+    if (el.nodeName === 'w:p') {
+      const p = await paraInfo(el);
+      if (p.imgs.length) { ensure(); u.images.push(...p.imgs); }
+      const t = p.text; if (!plain(t).trim()) continue;
+      let lv = p.level;
+      if (bannerMode && lv >= 1) lv = lv === 1 ? 2 : 4;
+      if (lv === 0 && !units.length) { units.title = units.title ? units.title + ' ' + plain(t) : plain(t); continue; }
+      if (lv === 1 && !units.length && !units.title && wc(t) <= 12) { units.title = plain(t); continue; }
+      if (lv === 1) { seenHead = true; start(plain(t), 1); continue; }
+      if (lv >= 2 && lv <= 3) { seenHead = true; start(plain(t), 2); continue; }
+      if (lv === 4 && OBJ.test(plain(t)) && !units.some(x => x.level === 1)) { start(plain(t), 2); continue; }
+      if (lv === 4) { ensure(); u.paras.push({ text: '**' + plain(t).replace(/:?$/, ':') + '**' }); continue; }
+      if (!seenHead && !units.length && wc(t) <= 16 && !p.list) { const pt = plain(t); if (!units.title) units.title = pt; else if (!units.lines && pt === pt.toUpperCase() && units.title === units.title.toUpperCase() && /[A-Z]/.test(pt) && !/complete reviewer/i.test(pt)) units.title += ' ' + pt; else (units.lines = units.lines || []).push(pt); continue; }
+      ensure(); u.paras.push({ text: t, lvl: p.lvl, mono: p.mono, list: p.list });
+    } else if (el.nodeName === 'w:tbl') {
+      const rows = kids(el, 'w:tr').map(tr => kids(tr, 'w:tc').map(tc => kids(tc, 'w:p').map(p => [...p.getElementsByTagName('w:t')].map(t => t.textContent).join('')).join(' ').replace(/\s+/g, ' ').trim()));
+      const flat = rows.flat().filter(Boolean);
+      if (isBanner(el)) { seenHead = true; start(flat[0] || 'Section', 1); continue; } // 1-cell banner table = section
+      ensure(); if (rows.length) u.tables.push(rows);
+    }
+  }
+  units.forEach(x => { x.title = x.title.replace(/^\d+[.)]\s+/, ''); });
+  return units;
+}
+
+/* ---------- PDF ---------- */
+async function parsePdf(buf, prog) {
+  const pdfjs = await getPdf();
+  const pdf = await pdfjs.getDocument({ data: new Uint8Array(buf), isEvalSupported: false }).promise;
+  const pages = [], seenShared = {}, sharedImg = {};
+  for (let n = 1; n <= pdf.numPages; n++) {
+    prog(n / pdf.numPages * 0.8, 'Reading page ' + n + ' of ' + pdf.numPages);
+    const page = await pdf.getPage(n), tc = await page.getTextContent();
+    const items = tc.items.filter(it => it.str && it.str.trim()).map(it => ({ s: it.str, x: it.transform[4], y: it.transform[5], h: Math.abs(it.transform[3]) || it.height || 10, w: it.width, f: it.fontName, mono: /mono|courier|consol/i.test((tc.styles[it.fontName] || {}).fontFamily || ''), bold: /bold|black|heavy/i.test((tc.styles[it.fontName] || {}).fontFamily || '') || /bold/i.test(it.fontName) }));
+    // lines
+    items.sort((a, b) => b.y - a.y || a.x - b.x);
+    const lines = [];
+    for (const it of items) { const L = lines.find(l => Math.abs(l.y - it.y) < it.h * 0.45); if (L) L.items.push(it); else lines.push({ y: it.y, items: [it] }); }
+    lines.forEach(l => { l.items.sort((a, b) => a.x - b.x); l.h = Math.max(...l.items.map(i => i.h)); const cells = []; let cur = null; for (const it of l.items) { if (cur && it.x - (cur.x2) < it.h * 1.2) { cur.t += (it.x - cur.x2 > it.h * 0.15 ? ' ' : '') + it.s; cur.x2 = it.x + it.w; } else { cur = { x: it.x, x2: it.x + it.w, t: it.s }; cells.push(cur); } } l.cells = cells; l.text = cells.map(c => c.t).join(' ').replace(/\s+/g, ' ').trim(); l.bold = l.items.every(i => i.bold); l.mono = l.items.every(i => i.mono); l.fonts = [...new Set(l.items.map(i => i.f))]; });
+    lines.sort((a, b) => b.y - a.y);
+    // pictures (names starting with g_ are shared between pages, e.g. a template background)
+    let imgs = [];
+    try {
+      const ops = await page.getOperatorList();
+      const names = [];
+      ops.fnArray.forEach((f, i) => { if (f === pdfjs.OPS.paintImageXObject) { const nm = ops.argsArray[i][0]; if (typeof nm === 'string' && !names.includes(nm)) names.push(nm); } });
+      for (const nm of names.slice(0, 12)) {
+        const shared = nm.startsWith('g_');
+        if (shared) { seenShared[nm] = (seenShared[nm] || 0) + 1; if (seenShared[nm] > 1) { if (sharedImg[nm]) imgs.push({ ...sharedImg[nm], shared: nm }); continue; } }
+        const objs = shared ? page.commonObjs : page.objs;
+        let o = null;
+        try { o = objs.get(nm); } catch (e) { o = await new Promise(ok => { const t = setTimeout(() => ok(null), 1500); try { objs.get(nm, v => { clearTimeout(t); ok(v); }); } catch (e2) { clearTimeout(t); ok(null); } }); }
+        if (!o) continue;
+        const w = o.width, h = o.height; if (!w || !h || w < 120 || h < 90) continue;
+        const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
+        if (o.bitmap) x.drawImage(o.bitmap, 0, 0);
+        else if (o.data && o.data.length === w * h * 4) { const id = x.createImageData(w, h); id.data.set(o.data); x.putImageData(id, 0, 0); }
+        else if (o.data && o.data.length === w * h * 3) { const id = x.createImageData(w, h); const d = o.data; for (let i = 0, j = 0; i < d.length; i += 3, j += 4) { id.data[j] = d[i]; id.data[j + 1] = d[i + 1]; id.data[j + 2] = d[i + 2]; id.data[j + 3] = 255; } x.putImageData(id, 0, 0); }
+        else continue;
+        const blob = await new Promise(ok => c.toBlob(ok, 'image/jpeg', 0.85));
+        const sm = blob && await shrink(blob); if (!sm) continue;
+        if (shared) { sharedImg[nm] = sm; imgs.push({ ...sm, shared: nm }); } else imgs.push(sm);
+      }
+      page.cleanup();
+    } catch (e) { /* pictures are optional */ }
+    pages.push({ lines, imgs });
+  }
+  prog(0.9, 'Sorting sections');
+  const deco = nm => seenShared[nm] >= Math.max(3, pages.length * 0.25);
+  pages.forEach(p => { p.imgs = p.imgs.filter(im => !(im.shared && deco(im.shared))).map(({ shared, ...im }) => im); });
+  const hs = pages.flatMap(p => p.lines.map(l => l.h)).sort((a, b) => a - b);
+  const body = hs[Math.floor(hs.length / 2)] || 10;
+  const words = pages.reduce((a, p) => a + p.lines.reduce((b, l) => b + wc(l.text), 0), 0);
+  const slideLike = pages.length && words / pages.length < 110;
+  // fonts used by headings count as bold when they show up in body-size text
+  const fontUse = {}; pages.forEach(p => p.lines.forEach(l => l.items.forEach(i => { const k = i.f; fontUse[k] = fontUse[k] || { head: 0, body: 0 }; if (l.h >= body * 1.15) fontUse[k].head++; else fontUse[k].body++; })));
+  const mainFont = Object.entries(fontUse).sort((a, b) => b[1].body - a[1].body)[0]?.[0];
+  const boldFonts = new Set(Object.entries(fontUse).filter(([k, v]) => v.head > 0 && k !== mainFont).map(([k]) => k));
+  pages.forEach(p => {
+    p.lines.forEach(l => { if (!l.bold && l.fonts.every(f => boldFonts.has(f))) l.bold = true; });
+    // join a heading that wrapped onto two lines
+    const out = [];
+    for (const l of p.lines) { const prev = out[out.length - 1]; if (prev && l.h >= body * 1.15 && Math.abs(prev.h - l.h) < 0.6 && prev.y - l.y < l.h * 1.7 && wc(prev.text) + wc(l.text) <= 18 && l.cells.length === 1 && prev.cells.length === 1) { prev.text += ' ' + l.text; prev.cells[0].t += ' ' + l.text; prev.y = l.y; } else out.push(l); }
+    p.lines = out;
+  });
+  const units = [];
+  const tableize = (lines) => {
+    // groups multi-cell runs into tables; returns array of {para}|{table}
+    const out = []; let tb = null;
+    for (const l of lines) {
+      if (l.cells.length >= 2 && l.cells.length <= 6 && !(l.h > body * 1.25) && !l.mono) {
+        if (!tb) { tb = { cols: l.cells.map(c => c.x), rows: [l.cells.map(c => c.t)] }; out.push({ table: tb }); continue; }
+        const row = tb.cols.map(() => ''); for (const c of l.cells) { let k = 0; tb.cols.forEach((x, i) => { if (c.x >= x - 6) k = i; }); row[k] = (row[k] ? row[k] + ' ' : '') + c.t; }
+        if (!row[0] && tb.rows.length > 1) { const last = tb.rows[tb.rows.length - 1]; row.forEach((v, i) => { if (v) last[i] = (last[i] ? last[i] + ' ' : '') + v; }); } else tb.rows.push(row);
+      } else if (tb && l.cells.length === 1 && tb.rows.length > 1 && l.h <= body * 1.1 && !l.mono && Math.abs(l.cells[0].x - tb.cols[0]) > 20) {
+        const last = tb.rows[tb.rows.length - 1]; let k = 0; tb.cols.forEach((x, i) => { if (l.cells[0].x >= x - 6) k = i; }); last[k] = (last[k] ? last[k] + ' ' : '') + l.text;
+      } else { tb = null; out.push({ para: l }); }
+    }
+    return out.map(o => o.table ? { table: o.table.rows.length >= 2 ? o.table.rows : null, para: o.table.rows.length < 2 ? { text: o.table.rows[0].join(' '), h: body, cells: [] } : null } : o);
+  };
+  const isFooter = (l, i, ls) => (i === ls.length - 1 && /page\s*\d+|^\d+$/i.test(l.text)) || /\|\s*page\s*\d+\s*$/i.test(l.text);
+  for (const [n, p] of pages.entries()) {
+    const ls = p.lines.filter((l, i) => !isFooter(l, i, p.lines));
+    if (slideLike) {
+      ls.forEach(l => { const words = l.items.filter(i => !/^\d{1,2}$/.test(i.s.trim())); if (!words.length) return; const th = Math.max(...words.map(i => i.h)); const huge = l.items.filter(i => /^\d{1,2}$/.test(i.s.trim()) && i.h > th * 1.25); if (!huge.length) return; l.h = th; const strip = new Set(huge.map(i => i.s.trim())); l.cells.forEach(c => { for (const d of strip) c.t = c.t.replace(new RegExp('(^|\\s)' + d + '(\\s|$)'), ' ').trim(); }); l.cells = l.cells.filter(c => c.t); l.text = l.cells.map(c => c.t).join(' ').trim(); });
+      const big = ls.reduce((m, l) => l.h > (m ? m.h : 0) ? l : m, null);
+      const bigs = big && big.h > body * 1.15 ? ls.filter(l => l.h >= big.h * 0.92 && l.cells.length === 1) : [];
+      const tw = bigs.reduce((a, l) => a + wc(l.text), 0);
+      const u = { title: bigs.length && tw <= 20 ? bigs.map(l => l.text).join(' ') : '', paras: [], tables: [], images: p.imgs, notes: [], kind: 'slide', n: n + 1 };
+      for (const o of tableize(ls.filter(l => !u.title || !bigs.includes(l)))) { if (o.table) u.tables.push(o.table); else if (o.para) u.paras.push({ text: o.para.bold ? '**' + o.para.text + '**' : o.para.text, mono: !!o.para.mono }); }
+      if (!u.title && u.paras.length && wc(u.paras[0].text) <= 10) u.title = plain(u.paras.shift().text);
+      units.push(u);
+    } else {
+      let u = units[units.length - 1];
+      for (const o of tableize(ls)) {
+        if (o.table) { if (!u) { u = { title: 'Overview', paras: [], tables: [], images: [], notes: [], kind: 'h', level: 2 }; units.push(u); } u.tables.push(o.table); continue; }
+        const l = o.para; if (!l) continue;
+        const r = l.h / body, short = wc(l.text) <= 14, txt = l.text.trim();
+        if (/complete reviewer|^[―—–_\-=\s]{4,}$/i.test(txt) && !units.length) continue;
+        if (!units.title && !units.length && r >= 1.4 && short) { units.title = txt; continue; }
+        const caps = txt === txt.toUpperCase() && /[A-Z]{3}/.test(txt) && wc(txt) >= 2;
+        const isHead = short && (r >= 1.15 || l.bold);
+        if (isHead && (caps || /^(week|lesson|module|chapter|unit|part|learning outcome|topic)\b/i.test(txt))) { u = { title: txt, paras: [], tables: [], images: [], notes: [], kind: 'h', level: 1 }; units.push(u); continue; }
+        if (isHead && (r >= 1.15 || /^\d+[.)]\s/.test(txt))) { u = { title: txt.replace(/^\d+[.)]\s+/, ''), paras: [], tables: [], images: [], notes: [], kind: 'h', level: 2 }; units.push(u); continue; }
+        if (!u && units.title) { (units.lines = units.lines || []).push(txt); continue; }
+        if (!u) { u = { title: 'Overview', paras: [], tables: [], images: [], notes: [], kind: 'h', level: 2 }; units.push(u); }
+        const prev = u.paras[u.paras.length - 1];
+        // glue wrapped lines into one paragraph
+        if (prev && !prev.brk && !prev.mono && !l.mono && !/[.:!?]$/.test(plain(prev.text)) && /^[a-z(]/.test(l.text)) prev.text += ' ' + l.text;
+        else u.paras.push({ text: l.bold && !l.mono ? '**' + l.text + '**' : l.text, mono: !!l.mono });
+      }
+      if (p.imgs.length && u) u.images.push(...p.imgs);
+    }
+  }
+  if (units.title) units.title = units.title.trim();
+  return units;
+}
+
+/* ---------- plain text / markdown ---------- */
+function parseText(txt, name) {
+  const units = []; let u = null, code = null;
+  const start = (title, level) => { u = { title, paras: [], tables: [], images: [], notes: [], kind: 'h', level }; units.push(u); };
+  for (const raw of txt.replace(/\r/g, '').split('\n')) {
+    const line = raw.replace(/\s+$/, '');
+    if (/^```/.test(line.trim())) { if (code) { if (!u) start(name, 2); u.paras.push(...code.map(c => ({ text: c, mono: true }))); u.paras.push({ brk: true }); code = null; } else code = []; continue; }
+    if (code) { code.push(line); continue; }
+    if (!line.trim()) { if (u) u.paras.push({ brk: true }); continue; }
+    const h = line.match(/^(#{1,3})\s+(.*)/);
+    if (h) { start(h[2], h[1].length <= 1 ? 1 : 2); continue; }
+    if (!u) start(name, 2);
+    const t = line.replace(/^\s*[-*•]\s+/, '').replace(/__(.+?)__/g, '**$1**');
+    if (/^\s*\|/.test(line)) { const cells = line.split('|').slice(1, -1).map(c => c.trim()); if (cells.every(c => /^:?-+:?$/.test(c))) continue; const last = u.tables[u.tables.length - 1]; if (last && last._open) last.push(cells); else { const tb = [cells]; tb._open = true; u.tables.push(tb); } continue; }
+    u.tables.forEach(t => delete t._open);
+    u.paras.push({ text: t, lvl: /^\s{2,}/.test(raw) ? 1 : 0, list: /^\s*[-*•]\s/.test(line) });
+  }
+  return units;
+}
+
+/* ---------- build the reviewer structure ---------- */
+const SKIP = /^(q\s*&\s*a|q&a|questions\??|thank you!?|thanks!?|the end|end|references?)$/i;
+const OBJ = /^(learning (outcomes?|objectives?)|objectives?|intended learning outcomes?|outline|agenda|overview of the lesson)\b/i;
+function pairOf(t) {
+  let m = t.match(/^\*\*([^*]{1,80}?)\*\*\s*(:)?\s*(.*)$/);
+  if (m) { let term = m[1].trim(), rest = m[3].trim(); const colon = m[2] || /:$/.test(term); term = term.replace(/:$/, '').trim(); if (rest.startsWith(':')) rest = rest.slice(1).trim(); if (colon && rest && wc(term) <= 8 && wc(rest) >= 2) return [term, rest]; }
+  m = plain(t).match(/^([^:]{2,70}?):\s+(\S.*)$/);
+  if (m && wc(m[1]) <= 7 && wc(m[2]) >= 3 && !/^(e\.g|i\.e|example|note|tip|solution|source|answer)\b/i.test(m[1]) && !/[.;]/.test(m[1])) return [m[1].trim(), t.slice(t.indexOf(':', m[1].length - 2) + 1).trim()];
+  return null;
+}
+const isLabel = t => { const p = plain(t).trim(); return (allBold(t) && wc(p) <= 7) || (/:$/.test(p) && wc(p) <= 6); };
+const glue = arr => { const out = []; for (const x of arr) { const t = typeof x === 'string' ? x : x.text, prev = out[out.length - 1]; const pt = prev && (typeof prev === 'string' ? prev : prev.text); if (prev && pt != null && t != null && !(prev.brk) && allBold(pt) && wc(pt) <= 3 && /^[a-z]/.test(plain(t).trim())) { const j = pt + ' ' + t.trim(); if (typeof prev === 'string') out[out.length - 1] = j; else prev.text = j; } else out.push(typeof x === 'string' ? x : { ...x }); } return out; };
+function blocksOf(u) {
+  const out = [], P = glue(u.paras);
+  let i = 0;
+  const pushPair = (term, def) => { term = cleanTerm(term); const last = out[out.length - 1]; if (last && last.t === 'pairs') last.rows.push([term, def]); else out.push({ t: 'pairs', head: ['Topic', 'Description'], rows: [[term, def]] }); };
+  while (i < P.length) {
+    const p = P[i];
+    if (p.brk) { i++; continue; }
+    if (p.mono) { const lines = []; while (i < P.length && P[i].mono) lines.push(plain(P[i++].text)); out.push({ t: 'code', text: lines.join('\n') }); continue; }
+    const nm = plain(p.text).match(/^\s*📝?\s*speaker notes\s*:?\s*(.*)$/i);
+    if (nm) { const last = out[out.length - 1]; const lines = nm[1] ? [p.text.replace(/^.*?speaker notes\s*:?\**\s*/i, '')] : []; i++; while (i < P.length && !P[i].brk && !isLabel(P[i].text) && lines.length < 6 && /notes/.test('notes')) { if (pairOf(P[i].text) || P[i].mono) break; lines.push(P[i++].text); if (!nm[1]) break; } if (last && last.t === 'notes') last.lines.push(...lines); else out.push({ t: 'notes', lines }); continue; }
+    const km = plain(p.text).match(/^\s*[★*]?\s*key point\s*:\s*(.+)$/i);
+    if (km) { out.push({ t: 'key', text: p.text.replace(/^.*?key point\s*:\**\s*/i, '') }); i++; continue; }
+    const pr = pairOf(p.text);
+    if (pr) { pushPair(pr[0], pr[1]); i++; continue; }
+    if (isLabel(p.text)) {
+      const label = plain(p.text).replace(/:$/, '').trim();
+      const next = []; let j = i + 1;
+      while (j < P.length && !P[j].mono && !(P[j].brk && next.length) && !(isLabel(P[j].text || '') && !P[j].brk)) { if (!P[j].brk) next.push(P[j]); j++; }
+      if (next.length && next.some(n => pairOf(n.text))) { out.push({ t: 'h', text: label }); i++; continue; }
+      if (next.length === 1) { pushPair(label, next[0].text); i = j; continue; }
+      if (next.length > 1) { out.push({ t: 'h', text: label }); out.push({ t: 'list', items: next.map(n => n.text) }); i = j; continue; }
+      out.push({ t: 'h', text: label }); i++; continue;
+    }
+    // run of plain paragraphs
+    const run = [];
+    while (i < P.length && !P[i].brk && !P[i].mono && !pairOf(P[i].text) && !isLabel(P[i].text)) run.push(P[i++]);
+    if (!run.length) { i++; continue; }
+    const listy = run.length >= 2 && (run.some(r => r.list || r.lvl) || run.every(r => wc(r.text) <= 30));
+    if (listy) out.push({ t: 'list', items: run.map(r => r.text) });
+    else run.forEach(r => out.push({ t: 'p', text: r.text }));
+  }
+  for (const tb of u.tables) { const rows = tb.map(r => r.map(c => String(c || '').trim())); if (rows.length < 2 && rows[0] && rows[0].length === 2) { pushPair(rows[0][0], rows[0][1]); continue; } if (rows.length) out.push({ t: 'table', head: rows[0], rows: rows.slice(1).filter(r => r.some(Boolean)) }); }
+  if (u.notes && u.notes.length) out.push({ t: 'notes', lines: glue(u.notes) });
+  return out;
+}
+function buildDeck(units, name, source) {
+  const deck = { id: uid(), name, source, created: Date.now(), title: '', lines: [], objectives: [], sections: [], images: [], ai: [] };
+  const addImg = im => { const k = deck.images.findIndex(x => x.src === im.src); if (k >= 0) return k; deck.images.push(im); return deck.images.length - 1; };
+  let sec = null, sub = null;
+  const newSec = (title, label) => { if (!label) { const m = title.match(/^((?:learning outcome|week|lesson|module|chapter|unit|part|topic)\b[^:]{0,14}):\s*(.+)$/i); if (m) { label = m[1].trim(); title = m[2].trim(); } } sec = { title: title.replace(/\s*:\s*$/, ''), label: label || '', subs: [] }; deck.sections.push(sec); sub = null; };
+  const ensureSec = () => { if (!sec) newSec(deck.title || name); };
+  if (units.title) deck.title = units.title;
+  if (units.lines) deck.lines = units.lines.filter(l => !/complete reviewer|^[―—–_\-=\s]+$/i.test(l));
+  units.forEach((u, idx) => {
+    const t = (u.title || '').trim();
+    const body = u.paras.filter(p => !p.brk);
+    const bw = body.reduce((a, p) => a + wc(p.text), 0);
+    if (u.kind === 'slide') {
+      if (idx === 0 && !deck.title) { deck.title = t || name; deck.lines = body.map(p => plain(p.text)).slice(0, 4); return; }
+      if (SKIP.test(t) && bw <= 12) return;
+      if (OBJ.test(t) && !deck.sections.length) { deck.objectives.push(...body.map(p => p.text)); return; }
+      const nb = k => units[k] && norm(units[k].title || '');
+      if (t && bw <= 8 && !u.tables.length && !u.notes.length && !body.some(p => pairOf(p.text)) && idx > 0 && !(bw === 0 && (nb(idx - 1) === norm(t) || nb(idx + 1) === norm(t)))) {
+        let label = body.map(p => plain(p.text)).filter(x => !/^\d{1,2}$/.test(x.trim())).join(' ').replace(/([^#\s])\s+\d{1,2}$/, '$1'), title = t.replace(/([^#\s])\s+\d{1,2}$/, '$1');
+        const LBL = /^(learning outcome|week|lesson|module|chapter|unit|part|topic)\b/i;
+        if (LBL.test(title) && !LBL.test(label) && label) [label, title] = [title, label];
+        newSec(title, label); return;
+      }
+    } else {
+      if (u.level === 1) { if (/cheat\s*sheet/i.test(t)) { sub = { key: 'skip', skip: true }; return; } newSec(t); if (!body.length && !u.tables.length && !u.images.length) return; }
+      if (/cheat\s*sheet/i.test(t)) { sub = { key: 'skip', skip: true }; return; }
+      if (OBJ.test(t) && !deck.sections.length && !deck.objectives.length) { deck.objectives.push(...body.map(p => p.text)); return; }
+    }
+    if (sub && sub.skip && u.kind !== 'slide' && u.level !== 1 && u.level !== 2) return;
+    ensureSec();
+    const key = norm(t) || 'untitled';
+    if (!sub || sub.key !== key || sub.skip) { sub = { key, title: (t || sec.title).replace(/\s*:\s*$/, ''), blocks: [], imgs: [] }; sec.subs.push(sub); }
+    const bl = blocksOf(u);
+    for (const b of bl) { const last = sub.blocks[sub.blocks.length - 1]; if (b.t === 'pairs' && last && last.t === 'pairs') last.rows.push(...b.rows); else if (b.t === 'table' && last && last.t === 'table' && last.head.join('|') === b.head.join('|')) last.rows.push(...b.rows); else sub.blocks.push(b); }
+    u.images.forEach(im => sub.imgs.push(addImg(im)));
+  });
+  deck.sections = deck.sections.filter(s => s.subs.length || s.label);
+  deck.sections.forEach(s => s.subs = s.subs.filter(x => x.blocks.length || x.imgs.length));
+  deck.sections = deck.sections.filter(s => s.subs.length);
+  if (!deck.title) deck.title = name;
+  const names = new Set(deck.sections.map(s => norm((s.label ? s.label + ': ' : '') + s.title)).concat(deck.sections.map(s => norm(s.title))));
+  deck.lines = deck.lines.filter(l => !names.has(norm(l)));
+  return deck;
+}
+
+/* ---------- cheat sheet + facts ---------- */
+const cleanTerm = t => plain(t).replace(/^\s*(\d{1,2}|[a-zA-Z])[.)]\s+/, '').replace(/\s*:\s*$/, '').trim();
+function shortDef(d) {
+  // the key point is the first complete sentence, word for word (plus the next one if the first is very short); never cut mid-sentence
+  const p = plain(d).trim();
+  const sents = p.split(/(?<=[.?])\s+(?=[A-Z0-9"“‘(\[])|(?<=!)\s+(?=[A-Z])/).filter(Boolean);
+  const isAbbr = t => /\b(e\.g|i\.e|etc|vs|Mr|Dr|Inc|approx)\.$/i.test(t.trim());
+  const merged = []; for (const x of sents) { if (merged.length && isAbbr(merged[merged.length - 1])) merged[merged.length - 1] += x; else merged.push(x); }
+  let out = (merged[0] || p).trim();
+  if (wc(out) < 10 && merged[1]) out += ' ' + merged[1].trim();
+  return out.replace(/\.$/, '');
+}
+const DEFV = /^\*\*([^*]{2,60})\*\*\s+(is|are|refers to|means|consists of|was|were|brings|encompasses|stands for|involves|describes|includes|allows|provides|enables|represents|occurs|contains)\s+(.{10,})/i;
+function factsOf(deck) {
+  const facts = [], seen = new Set();
+  const add = f => { f.term = cleanTerm(f.term); const k = norm(f.term) + '|' + norm(f.def).slice(0, 80); if (!f.term || !f.def || seen.has(k)) return; seen.add(k); f.id = hash(deck.id + k); facts.push(f); };
+  deck.sections.forEach((s, si) => s.subs.forEach((sb, bi) => sb.blocks.forEach((b, ki) => {
+    const g = si + '.' + bi + '.' + ki;
+    if (b.t === 'pairs') b.rows.forEach(r => add({ term: plain(r[0]), def: plain(r[1]), si, bi, g, kind: 'pair' }));
+    if (b.t === 'table' && b.head.length >= 2) b.rows.forEach(r => { if (!r[0]) return; r.slice(1).forEach((c, ci) => { if (c && wc(c) >= 1) add({ term: r[0], def: c, si, bi, g: g + ':' + ci, kind: ci === 0 ? 'pair' : 'col', col: b.head[ci + 1], head0: b.head[0] }); }); });
+    if (b.t === 'p' || b.t === 'list' || b.t === 'notes' || b.t === 'key') (b.t === 'p' || b.t === 'key' ? [b.text] : b.t === 'notes' ? b.lines : b.items).forEach(t => { const m = t.match(DEFV); if (m) add({ term: m[1].replace(/:$/, ''), def: plain(t), si, bi, g, kind: 'def' }); });
+  })));
+  return facts;
+}
+function cheatOf(deck, si) {
+  const fs = factsOf(deck).filter(f => f.si === si && f.kind !== 'col');
+  const rows = [], sec = deck.sections[si];
+  // walk topics in order so the cheat sheet follows the slides; a topic with no term of its own still gets a row
+  (sec ? sec.subs : []).forEach((sb, bi) => {
+    const mine = fs.filter(f => f.bi === bi);
+    if (!mine.length) {
+      const texts = sb.blocks.flatMap(x => x.t === 'p' || x.t === 'key' ? [x.text] : x.t === 'list' ? x.items : x.t === 'notes' ? x.lines : []);
+      const t = texts.find(x => wc(x) >= 8) || texts.find(x => wc(x) >= 4);
+      if (t) rows.push([cleanTerm(sb.title), shortDef(t)]);
+    }
+    mine.forEach(f => rows.push([f.term, f.kind === 'def' ? shortDef(f.def) : shortDef(f.def)]));
+  });
+  return rows;
+}
+
+/* ---------- rendering the reviewer ---------- */
+function blockHtml(b) {
+  if (b.t === 'p') return '<p>' + md(b.text) + '</p>';
+  if (b.t === 'h') return '<h4>' + md(b.text) + ':</h4>';
+  if (b.t === 'list') return '<ul>' + b.items.map(x => '<li>' + md(x) + '</li>').join('') + '</ul>';
+  if (b.t === 'code') return '<pre><code>' + esc(b.text) + '</code></pre>';
+  if (b.t === 'key') return '<div class="key"><b class="k">★ KEY POINT:</b> ' + md(b.text) + '</div>';
+  if (b.t === 'notes') return '<div class="notes"><div class="lb">📝 SPEAKER NOTES</div>' + b.lines.map(l => '<p>' + md(l) + '</p>').join('') + '</div>';
+  if (b.t === 'pairs') return table(b.head, b.rows.map(r => ['**' + plain(r[0]) + '**', r[1]]));
+  if (b.t === 'table') return table(b.head, b.rows.map(r => r.map((c, i) => i === 0 && c ? '**' + c + '**' : c)), b.head.length > 2);
+  return '';
+}
+function table(head, rows, wide) { return '<div class="scroll"><table class="rt' + (wide ? ' wide' : '') + '"><thead><tr>' + head.map(h => '<th>' + md(h) + '</th>').join('') + '</tr></thead><tbody>' + rows.map(r => '<tr>' + head.map((_, i) => '<td>' + md(r[i] || '') + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>'; }
+function renderReviewer() {
+  const d = S.deck, el = $('#rv');
+  if (!d) { el.innerHTML = '<div style="padding:20px;font-family:Arial,sans-serif;color:#555">No lesson open yet. <a href="#library" style="color:#C2185B;font-weight:700">Infiltrate one from the Hideout</a> to see its reviewer.</div>'; return; }
+  const secName = s => (s.label ? s.label + ': ' : '') + s.title;
+  let h = '<div class="rv"><nav class="toc" aria-label="Sections">' + d.sections.map((s, i) => '<a href="#reviewer" data-go="s' + i + '">' + esc(s.title) + '</a>').join('') + '</nav>';
+  h += '<div class="cover"><h1>' + esc(d.title) + '</h1><div class="cr">COMPLETE REVIEWER</div><div class="dv">―――――――――――――――</div>' + d.lines.map(l => '<div class="ln">' + esc(l) + '</div>').join('') + d.sections.map(s => '<div class="ln">' + esc(secName(s)) + '</div>').join('') + '</div>';
+  if (d.objectives.length) { const intro = d.objectives.filter(o => /:$/.test(plain(o).trim())), rest = d.objectives.filter(o => !/:$/.test(plain(o).trim())); h += '<h4>Learning Outcomes:</h4>' + intro.map(o => '<p>' + md(o) + '</p>').join('') + '<ul>' + rest.map(o => '<li>' + md(o) + '</li>').join('') + '</ul>'; }
+  d.sections.forEach((s, si) => {
+    h += '<div class="banner" id="s' + si + '">' + esc(secName(s)) + '</div>';
+    let n = 0;
+    s.subs.forEach(sb => {
+      h += '<h3 class="sub">' + (++n) + '. ' + esc(sb.title) + '</h3>' + sb.blocks.map(blockHtml).join('');
+      if (sb.imgs.length) h += '<div class="figs">' + sb.imgs.map(k => '<img loading="lazy" alt="Picture from ' + esc(sb.title) + '" src="' + d.images[k].src + '">').join('') + '</div>';
+    });
+    const cs = cheatOf(d, si);
+    if (cs.length) h += '<h3 class="sub">' + (++n) + '. ' + esc(s.title) + ' — Cheat Sheet</h3>' + table(['Term', 'Key Point'], cs.map(r => ['**' + r[0] + '**', r[1]]));
+  });
+  const ai = (d.ai || []).length;
+  h += '<div class="foot2">' + esc(d.title) + ' — Complete Reviewer' + (ai ? ' · ' + ai + ' Claude-written questions saved' : '') + '</div></div>';
+  el.innerHTML = h;
+  el.querySelectorAll('[data-go]').forEach(a => a.onclick = e => { e.preventDefault(); document.getElementById(a.dataset.go).scrollIntoView({ behavior: 'smooth' }); });
+}
+function emptyHtml(t, s) { return '<h1 class="ttl">' + esc(t || 'No intel') + '</h1><p class="sub">' + esc(s || '') + '</p><div class="empty"><p class="muted">No lesson open yet. Infiltrate one from the Hideout first.</p><a class="btn red" href="#library">Go to Hideout</a></div>'; }
+function deckText(d, withCheat = true) {
+  const L = [d.title.toUpperCase(), 'COMPLETE REVIEWER', ...d.lines, ''];
+  if (d.objectives.length) L.push('Learning Outcomes:', ...d.objectives.map(o => '• ' + plain(o)), '');
+  d.sections.forEach((s, si) => {
+    L.push('', '=== ' + ((s.label ? s.label + ': ' : '') + s.title).toUpperCase() + ' ===');
+    let n = 0;
+    s.subs.forEach(sb => {
+      L.push('', (++n) + '. ' + sb.title);
+      sb.blocks.forEach(b => {
+        if (b.t === 'p') L.push(plain(b.text));
+        if (b.t === 'h') L.push(plain(b.text) + ':');
+        if (b.t === 'list') b.items.forEach(x => L.push('• ' + plain(x)));
+        if (b.t === 'code') L.push('```', b.text, '```');
+        if (b.t === 'key') L.push('KEY POINT: ' + plain(b.text));
+        if (b.t === 'notes') L.push('Speaker notes: ' + b.lines.map(plain).join(' '));
+        if (b.t === 'pairs') b.rows.forEach(r => L.push(plain(r[0]) + ': ' + plain(r[1])));
+        if (b.t === 'table') { L.push(b.head.join(' | ')); b.rows.forEach(r => L.push(r.join(' | '))); }
+      });
+    });
+    if (withCheat) { const cs = cheatOf(d, si); if (cs.length) { L.push('', (++n) + '. ' + s.title + ' — Cheat Sheet'); cs.forEach(r => L.push(r[0] + ' — ' + r[1])); } }
+  });
+  return L.join('\n');
+}
+
+/* ---------- exports ---------- */
+async function saveFile(name, data, type) {
+  if (S.dl) { try { await S.dl.save({ filename: name, data: data instanceof Blob ? new Uint8Array(await data.arrayBuffer()) : data }); toast('Saved ' + name); } catch (e) { toast('The download was cancelled.'); } return; }
+  if (S.inClaude) { toast('Downloads are off in this view. Open the hosted version of the app to download.'); return; }
+  const blob = data instanceof Blob ? data : new Blob([data], { type }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500); toast('Downloaded ' + name);
+}
+const fileBase = d => (d.title || 'Reviewer').replace(/[^\p{L}\p{N} _-]+/gu, ' ').replace(/\s+/g, ' ').trim().slice(0, 70) || 'Reviewer';
+async function exportDocx() {
+  const d = S.deck; if (!d) return;
+  toast('Building the Word file…', 8000);
+  let X; try { X = await getDocx(); } catch (e) { toast(e.message); return; }
+  const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, ShadingType, AlignmentType, BorderStyle, Footer, PageNumber, HeadingLevel, LevelFormat, ImageRun } = X;
+  const DARK = '8E1B52', PINK = 'C2185B', LIGHT = 'FCE4EC', GRAY = '666666', FONT = 'Arial', W = 9360;
+  const runs = (t, base = {}) => String(t).split(/(\*\*[^*]+\*\*)/).filter(Boolean).map(s => s.startsWith('**') ? new TextRun({ text: s.slice(2, -2), bold: true, font: FONT, ...base }) : new TextRun({ text: s, font: FONT, ...base }));
+  const P = (t, o = {}) => new Paragraph({ children: runs(t), spacing: { after: 100, line: 276 }, ...o });
+  const bullet = t => new Paragraph({ children: runs(t), numbering: { reference: 'b', level: 0 }, spacing: { after: 60 } });
+  const h2 = t => new Paragraph({ heading: HeadingLevel.HEADING_1, children: [new TextRun({ text: t, font: FONT })], border: { bottom: { style: BorderStyle.SINGLE, size: 8, color: PINK, space: 2 } } });
+  const h3 = t => new Paragraph({ heading: HeadingLevel.HEADING_2, children: [new TextRun({ text: t, font: FONT })] });
+  const cb = { style: BorderStyle.SINGLE, size: 4, color: 'D9A3B8' }, borders = { top: cb, bottom: cb, left: cb, right: cb };
+  const cell = (t, w, o = {}) => new TableCell({ width: { size: w, type: WidthType.DXA }, borders, shading: o.fill ? { type: ShadingType.CLEAR, fill: o.fill, color: 'auto' } : undefined, margins: { top: 70, bottom: 70, left: 110, right: 110 }, children: [new Paragraph({ children: runs(t, o.head ? { bold: true, color: 'FFFFFF', size: 19 } : { size: 19 }) })] });
+  const tbl = (head, rows) => {
+    const n = head.length, widths = n === 2 ? [2700, 6660] : n === 3 ? [2000, 3500, 3860] : Array(n).fill(Math.floor(W / n));
+    if (n > 3) widths[n - 1] = W - widths.slice(0, -1).reduce((a, b) => a + b, 0);
+    return [new Table({ width: { size: W, type: WidthType.DXA }, columnWidths: widths, rows: [new TableRow({ tableHeader: true, children: head.map((h, i) => cell(plain(h), widths[i], { head: true, fill: PINK })) }), ...rows.map((r, ri) => new TableRow({ cantSplit: true, children: head.map((_, i) => cell(r[i] || '', widths[i], { fill: ri % 2 ? LIGHT : undefined })) }))] }), new Paragraph({ spacing: { after: 120 }, children: [] })];
+  };
+  const none = { style: BorderStyle.NONE, size: 0, color: 'FFFFFF' };
+  const banner = t => [new Paragraph({ spacing: { before: 240 }, children: [] }), new Table({ width: { size: W, type: WidthType.DXA }, columnWidths: [W], rows: [new TableRow({ children: [new TableCell({ width: { size: W, type: WidthType.DXA }, borders: { top: none, bottom: none, left: none, right: none }, shading: { type: ShadingType.CLEAR, fill: DARK, color: 'auto' }, margins: { top: 200, bottom: 200, left: 200, right: 200 }, children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: t.toUpperCase(), bold: true, color: 'FFFFFF', font: FONT, size: 24 })] })] })] })] }), new Paragraph({ spacing: { after: 60 }, children: [] })];
+  const box = (label, lines, fill, bar) => lines.map((t, i) => new Paragraph({ children: i === 0 ? [new TextRun({ text: label + ' ', bold: true, color: DARK, font: FONT, size: 21 }), ...runs(t, { size: 21 })] : runs(t, { size: 21 }), shading: { type: ShadingType.CLEAR, fill, color: 'auto' }, border: { left: { style: BorderStyle.SINGLE, size: 24, color: bar, space: 6 } }, spacing: { before: i === 0 ? 120 : 0, after: i === lines.length - 1 ? 200 : 60 }, indent: { left: 120 } }));
+  const b64 = s => { const bin = atob(s.split(',')[1]); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; };
+  const c = [new Paragraph({ spacing: { before: 600 }, children: [] }),
+    new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 100 }, children: [new TextRun({ text: d.title.toUpperCase(), bold: true, color: DARK, font: FONT, size: 40 })] }),
+    new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: 'COMPLETE REVIEWER', bold: true, color: PINK, font: FONT, size: 28 })] }),
+    new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 200 }, children: [new TextRun({ text: '―――――――――――――――', color: PINK, font: FONT, size: 24 })] })];
+  [...d.lines, ...d.sections.map(s => (s.label ? s.label + ': ' : '') + s.title)].forEach(t => c.push(new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 60 }, children: [new TextRun({ text: t, italics: true, color: GRAY, font: FONT, size: 21 })] })));
+  if (d.objectives.length) { c.push(new Paragraph({ spacing: { after: 160 }, children: [] }), h3('Learning Outcomes:')); d.objectives.forEach(o => c.push(bullet(o))); }
+  d.sections.forEach((s, si) => {
+    c.push(...banner((s.label ? s.label + ': ' : '') + s.title));
+    let n = 0;
+    s.subs.forEach(sb => {
+      c.push(h2((++n) + '. ' + sb.title));
+      sb.blocks.forEach(b => {
+        if (b.t === 'p') c.push(P(b.text));
+        if (b.t === 'h') c.push(h3(plain(b.text) + ':'));
+        if (b.t === 'list') b.items.forEach(x => c.push(bullet(x)));
+        if (b.t === 'code') b.text.split('\n').forEach(l => c.push(new Paragraph({ children: [new TextRun({ text: l || ' ', font: 'Consolas', size: 19 })], shading: { type: ShadingType.CLEAR, fill: 'F6EEF2', color: 'auto' }, spacing: { after: 0 } })));
+        if (b.t === 'notes') c.push(...box('📝 SPEAKER NOTES:', b.lines, 'FDF2F6', DARK));
+        if (b.t === 'key') c.push(...box('★ KEY POINT:', [b.text], LIGHT, PINK));
+        if (b.t === 'pairs') c.push(...tbl(b.head, b.rows.map(r => ['**' + plain(r[0]) + '**', r[1]])));
+        if (b.t === 'table') c.push(...tbl(b.head, b.rows.map(r => r.map((x, i) => i === 0 && x ? '**' + x + '**' : x))));
+      });
+      sb.imgs.slice(0, 6).forEach(k => { const im = d.images[k]; let w = Math.min(300, im.w), h = Math.round(im.h * w / im.w); if (h > 220) { w = Math.round(w * 220 / h); h = 220; } try { c.push(new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 120 }, children: [new ImageRun({ type: 'jpg', data: b64(im.src), transformation: { width: w, height: h } })] })); } catch (e) {} });
+    });
+    const cs = cheatOf(d, si);
+    if (cs.length) { c.push(h2((++n) + '. ' + s.title + ' — Cheat Sheet')); c.push(...tbl(['Term', 'Key Point'], cs.map(r => ['**' + r[0] + '**', r[1]]))); }
+  });
+  const doc = new Document({
+    styles: { default: { document: { run: { font: FONT, size: 21, color: '222222' } } }, paragraphStyles: [
+      { id: 'Heading1', name: 'Heading 1', basedOn: 'Normal', next: 'Normal', quickFormat: true, run: { font: FONT, size: 30, bold: true, color: DARK }, paragraph: { spacing: { before: 320, after: 140 }, keepNext: true, outlineLevel: 0 } },
+      { id: 'Heading2', name: 'Heading 2', basedOn: 'Normal', next: 'Normal', quickFormat: true, run: { font: FONT, size: 23, bold: true, color: PINK }, paragraph: { spacing: { before: 200, after: 100 }, keepNext: true, outlineLevel: 1 } }] },
+    numbering: { config: [{ reference: 'b', levels: [{ level: 0, format: LevelFormat.BULLET, text: '•', alignment: AlignmentType.LEFT, style: { paragraph: { indent: { left: 540, hanging: 270 } }, run: { color: PINK } } }] }] },
+    sections: [{ properties: { page: { size: { width: 12240, height: 15840 }, margin: { top: 1300, bottom: 1200, left: 1440, right: 1440 } } },
+      footers: { default: new Footer({ children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: d.title + ' Reviewer  |  Page ', color: '999999', size: 17, font: FONT }), new TextRun({ children: [PageNumber.CURRENT], color: '999999', size: 17, font: FONT })] })] }) },
+      children: c }]
+  });
+  const blob = await Packer.toBlob(doc);
+  await saveFile(fileBase(d) + ' Reviewer.docx', blob, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+}
+
+/* ---------- quiz items ---------- */
+function itemsOf(deck) {
+  const facts = factsOf(deck), items = [];
+  const pairs = facts.filter(f => f.kind !== 'col');
+  const blank = (def, term) => { const re = new RegExp(term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'); return def.replace(re, '_____'); };
+  pairs.forEach(f => {
+    if (pairs.length >= 2) items.push({ id: 'd2t:' + f.id, type: 'd2t', f, stem: blank(f.def, f.term) });
+    if (pairs.length >= 2 && wc(f.term) <= 8) items.push({ id: 't2d:' + f.id, type: 't2d', f });
+  });
+  facts.filter(f => f.kind === 'col').forEach(f => items.push({ id: 'col:' + f.id, type: 'col', f, stem: f.def }));
+  // fill in the blank from bold words inside text, and code
+  deck.sections.forEach((s, si) => s.subs.forEach((sb, bi) => sb.blocks.forEach(b => {
+    const texts = b.t === 'p' || b.t === 'key' ? [b.text] : b.t === 'list' ? b.items : b.t === 'notes' ? b.lines : b.t === 'pairs' ? b.rows.map(r => r[1]) : [];
+    texts.forEach(t => {
+      const sentences = t.match(/[^.!?]+[.!?]*/g) || [t];
+      sentences.forEach(sen => {
+        const ps = plain(sen); let yr = null; const yre = /(?:^|[\s(,])((?:[A-Z][\w!'’.&:-]*)(?:\s+(?:[A-Z0-9][\w!'’.&:-]*|of|the|and|&)){0,5})\s+\((\d{4})\)/g;
+        while ((yr = yre.exec(ps))) { const nm = yr[1].replace(/^(Example|E\.g\.?|Ex)\s*:\s*/i, '').replace(/^(Games?|Titles?|Consoles?|Like|Such|As|The|In|And|While|With|Esports titles?|AR titles?|Platforms?)\s+(like\s+|such as\s+)?/i, '').trim(); if (nm.length >= 3 && wc(ps) >= 6 && !/^(The|In|And|A)$/.test(nm)) items.push({ id: 'clz:' + hash(deck.id + ps + nm), type: 'clz', si, bi, stem: ps.replace(nm + ' (' + yr[2] + ')', '_____ (' + yr[2] + ')').trim(), answer: nm }); }
+        const m = [...sen.matchAll(/\*\*([^*]{2,40})\*\*/g)]; const k = m.find(x => !sen.trim().startsWith('**' + x[1] + '**') || wc(sen) > 12); if (k && wc(sen) >= 6) { const ans = k[1].replace(/:$/, '').trim(); items.push({ id: 'clz:' + hash(deck.id + sen), type: 'clz', si, bi, stem: plain(sen.replace(k[0], '_____')).trim(), answer: ans }); } });
+    });
+    if (b.t === 'code') b.text.split('\n').forEach(line => {
+      const toks = line.match(/\b[A-Z][A-Z_]{2,}\b/g) || line.match(/\b(def|class|return|import|from|function|const|let|var|public|private|static|void|if|else|for|while|try|catch|new|async|await)\b/g);
+      if (toks && line.trim().length > 6) { const ans = toks[Math.floor(toks.length / 2)]; items.push({ id: 'code:' + hash(deck.id + line), type: 'code', si, bi, stem: line.replace(new RegExp('\\b' + ans + '\\b'), '_____'), answer: ans, ctx: b.text }); }
+    });
+  })));
+  // images
+  const withImg = [];
+  deck.sections.forEach((s, si) => s.subs.forEach((sb, bi) => { if (sb.imgs.length) withImg.push({ si, bi, title: sb.title }); }));
+  const titles = [...new Set(deck.sections.flatMap(s => s.subs.map(x => x.title)))];
+  deck.sections.forEach((s, si) => s.subs.forEach((sb, bi) => sb.imgs.forEach(k => { if (titles.length >= 2) items.push({ id: 'img:' + hash(deck.id + deck.images[k].src.slice(-200)), type: 'img', si, bi, img: k, answer: sb.title }); })));
+  deck.sections.forEach((s, si) => s.subs.forEach((sb, bi) => sb.blocks.forEach(b => { if (b.t === 'code') items.push(...bugItems(b.text, { si, bi })); })));
+  (deck.snips || []).forEach(sn => items.push(...bugItems(sn.text, { si: -1, bi: -1 })));
+  (deck.ai || []).forEach((q, i) => items.push({ id: 'ai:' + hash(deck.id + q.q), type: 'ai', q, si: q.si ?? 0 }));
+  items.forEach(it => { if (it.f) { it.si = it.f.si; it.bi = it.f.bi; } });
+  return { items, facts, titles, withImg };
+}
+function distract(pool, correct, n, keyFn, near) {
+  // near: candidates sorted by closeness first
+  const out = [], seen = new Set([norm(keyFn(correct))]);
+  for (const c of [...near, ...shuffle(pool)]) { const k = norm(keyFn(c)); if (!k || seen.has(k)) continue; seen.add(k); out.push(c); if (out.length >= n) break; }
+  return out;
+}
+function makeQuestion(it, ctx) {
+  const d = S.deck, sec = d.sections[it.si], sub = sec && sec.subs[it.bi];
+  const where = sec ? sec.title + (sub ? ' › ' + sub.title : '') : '';
+  const pairs = ctx.facts.filter(f => f.kind !== 'col');
+  const nearOf = f => { const conf = Object.entries(S.conf).filter(([k]) => k.split('|').includes(f.id)).sort((a, b) => b[1] - a[1]).map(([k]) => k.split('|').find(x => x !== f.id)); const byConf = conf.map(id => pairs.find(p => p.id === id)).filter(Boolean); return [...byConf, ...shuffle(pairs.filter(p => p.g === f.g)), ...shuffle(pairs.filter(p => p.si === f.si && p.bi === f.bi)), ...shuffle(pairs.filter(p => p.si === f.si))]; };
+  if (it.type === 'd2t') {
+    const ds = distract(pairs, it.f, 3, x => x.term, nearOf(it.f));
+    const opts = shuffle([it.f, ...ds]);
+    return { tag: 'Name the term', prompt: 'Which term matches this description?', stem: it.stem, options: opts.map(o => ({ text: o.term, why: o === it.f ? '' : shortDef(o.def), fid: o.id })), answer: opts.indexOf(it.f), right: it.f.term + ': ' + shortDef(it.f.def), where, fid: it.f.id };
+  }
+  if (it.type === 't2d') {
+    const ds = distract(pairs, it.f, 3, x => shortDef(x.def), nearOf(it.f));
+    const opts = shuffle([it.f, ...ds]);
+    return { tag: 'Definition', prompt: 'What does this describe: ', em: it.f.term, options: opts.map(o => ({ text: shortDef(o.def), why: o === it.f ? '' : 'That describes ' + o.term + '.', fid: o.id })), answer: opts.indexOf(it.f), right: it.f.term + ': ' + plain(it.f.def), where, fid: it.f.id };
+  }
+  if (it.type === 'col') {
+    const same = ctx.facts.filter(f => f.kind === 'col' && f.col === it.f.col && f.g === it.f.g);
+    const ds = distract(same.length >= 2 ? same : ctx.facts, it.f, 3, x => x.term, []);
+    const opts = shuffle([it.f, ...ds]);
+    return { tag: 'Table', prompt: (it.f.col || 'Detail') + ': which ' + (it.f.head0 || 'item') + ' is it?', stem: it.f.def, options: opts.map(o => ({ text: o.term, why: o === it.f ? '' : o.term + ' → ' + shortDef(o.def), fid: o.id })), answer: opts.indexOf(it.f), right: it.f.term + ' → ' + it.f.def, where, fid: it.f.id };
+  }
+  if (it.type === 'clz' || it.type === 'code') return { tag: it.type === 'code' ? 'Code blank' : 'Fill in the blank', prompt: it.type === 'code' ? 'Type the missing keyword.' : 'Type the missing word or name.', stem: it.stem, code: it.type === 'code', typed: true, answer: it.answer, right: it.answer, where, hint: it.answer[0] + '…' + (it.answer.length > 3 ? ' (' + it.answer.length + ' letters)' : '') };
+  if (it.type === 'img') {
+    const near = shuffle(ctx.withImg.filter(w => w.si === it.si).map(w => w.title)), rest = shuffle(ctx.withImg.map(w => w.title)), anyT = shuffle(ctx.titles);
+    const core = t => norm(String(t).split(':').pop()), ac = core(it.answer);
+    const ok = t => core(t) !== ac;
+    const ds = distract(anyT.filter(ok), it.answer, 3, x => x, [...near, ...rest].filter(ok));
+    const opts = shuffle([it.answer, ...ds]);
+    return { tag: 'Image', prompt: 'Which topic is this picture from?', img: it.img, options: opts.map(o => ({ text: o, why: '' })), answer: opts.indexOf(it.answer), right: it.answer, where };
+  }
+  if (it.type === 'bug') {
+    const lines = it.code.split('\n'), shown = lines.map((l, k) => k === it.line ? it.bugged : l);
+    const cand = shuffle(shown.map((l, k) => ({ l, k })).filter(x => x.k !== it.line && x.l.trim().length >= 3)).slice(0, 3);
+    const opts = shuffle([{ l: it.bugged, k: it.line }, ...cand]).sort((a, b) => a.k - b.k);
+    return { tag: 'Bug hunt', prompt: 'One line was changed to add a bug. Which line is it?', code: true, stem: shown.map((l, k) => String(k + 1).padStart(2, ' ') + '  ' + l).join('\n'), options: opts.map(o => ({ text: 'Line ' + (o.k + 1) + ': ' + o.l.trim(), why: o.k === it.line ? '' : 'This line is unchanged from the original code.' })), answer: opts.findIndex(o => o.k === it.line), right: 'Line ' + (it.line + 1) + ' should be: ' + it.orig.trim() + ' — ' + it.why, where: it.si >= 0 ? (d.sections[it.si] || {}).title + ' › code' : 'Your pasted code' };
+  }
+  if (it.type === 'ai') {
+    const q = it.q, idx = shuffle(q.options.map((_, i) => i));
+    return { tag: 'Claude question' + (q.kind ? ' · ' + q.kind : ''), prompt: q.q, code: !!q.code, stem: q.code || '', options: idx.map(i => ({ text: q.options[i], why: (q.wrong || [])[i] || '' })), answer: idx.indexOf(q.answer), right: q.options[q.answer] + (q.why ? ' — ' + q.why : ''), gold: q.oneLiner, where: (d.sections[it.si] || {}).title || '' };
+  }
+}
+
+/* ---------- progress ---------- */
+async function loadProgress() { const p = (await store.get('prog:' + S.deck.id)) || {}; S.stats = p.stats || {}; S.conf = p.conf || {}; S.hist = p.hist || {}; S.sessions = p.sessions || []; }
+let saveT; function saveProgress() { clearTimeout(saveT); const id = S.deck.id, v = { stats: S.stats, conf: S.conf, hist: S.hist, sessions: S.sessions }; saveT = setTimeout(() => store.set('prog:' + id, v).catch(() => {}), 300); }
+function record(id, ok, confusedWith, fid) {
+  const s = S.stats[id] || (S.stats[id] = { n: 0, ok: 0, miss: 0, streak: 0, last: 0, retest: [] });
+  s.n++; s.last = Date.now();
+  { const dk = dayKey(), h = S.hist[dk] || (S.hist[dk] = { n: 0, ok: 0 }); h.n++; if (ok) h.ok++; }
+  if (ok) { s.ok++; s.streak++; s.retest = (s.retest || []).filter(t => t > Date.now()); }
+  else { s.miss++; s.streak = 0; s.retest = [Date.now() + 3 * DAY, Date.now() + 7 * DAY]; if (confusedWith && fid && confusedWith !== fid) { const k = [fid, confusedWith].sort().join('|'); S.conf[k] = (S.conf[k] || 0) + 1; } }
+  saveProgress();
+}
+const isWeak = s => s && s.miss > 0 && s.streak < 2;
+const isDue = s => s && (isWeak(s) || (s.retest || []).some(t => t <= Date.now()));
+const mastered = s => s && s.miss > 0 && s.streak >= 2;
+
+
+
+
+/* ================= RE:VIEW interface ================= */
+const BURST = '50.0,3.2 55.8,24.4 72.9,2.5 65.8,30.2 89.6,18.4 75.7,37.6 91.0,40.6 80.1,50.0 90.6,59.3 76.4,62.7 83.0,76.3 65.9,70.0 71.1,93.8 57.5,82.7 50.0,93.2 44.0,76.3 27.3,97.1 28.3,77.2 9.8,82.0 24.0,62.5 -7.1,63.0 24.9,50.0 -5.0,37.4 25.0,38.0 15.9,22.8 33.9,29.8 29.8,8.1 42.6,17.4';
+const burstSvg = (fill, stroke) => '<svg viewBox="-10 -2 120 104" aria-hidden="true"><polygon points="' + BURST + '" fill="' + stroke + '" transform="translate(4 4)"/><polygon points="' + BURST + '" fill="' + fill + '" stroke="' + stroke + '" stroke-width="3"/></svg>';
+const dayKey = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+
+/* ---------- Bug Hunt: make a one-line bug in real code ---------- */
+const BUGS = [
+  { re: /<=/, to: '<', why: '"<=" was changed to "<", so the boundary value is skipped (off-by-one).' },
+  { re: /(?<![<>=!-])<(?![<=>])/, to: '<=', why: '"<" was changed to "<=", so it goes one step too far (off-by-one).' },
+  { re: />=/, to: '>', why: '">=" was changed to ">", so the boundary value is left out.' },
+  { re: /(?<![<>=!-])>(?![>=])/, to: '>=', why: '">" was changed to ">=", so the boundary value is now included.' },
+  { re: /==/, to: '=', test: l => /\b(if|while|elif)\b/.test(l), why: 'The comparison "==" became "=", which assigns instead of compares.' },
+  { re: /&&/, to: '||', why: '"&&" (and) was changed to "||" (or), so the condition passes too often.' },
+  { re: /\|\|/, to: '&&', why: '"||" (or) was changed to "&&" (and), so the condition is much stricter.' },
+  { re: /\+\+/, to: '--', why: '"++" became "--", so the counter goes the wrong way.' },
+  { re: /\+ ?1\b/, to: '- 1', why: '"+ 1" became "- 1".' },
+  { re: /\btrue\b/, to: 'false', why: '"true" was flipped to "false".' }, { re: /\bfalse\b/, to: 'true', why: '"false" was flipped to "true".' },
+  { re: /\bTrue\b/, to: 'False', why: '"True" was flipped to "False".' },
+  { re: /\bLEFT JOIN\b/i, to: 'RIGHT JOIN', why: 'LEFT JOIN became RIGHT JOIN, so the wrong table keeps all its rows.' },
+  { re: /\bRIGHT JOIN\b/i, to: 'LEFT JOIN', why: 'RIGHT JOIN became LEFT JOIN, so the wrong table keeps all its rows.' },
+  { re: /\bINNER JOIN\b/i, to: 'CROSS JOIN', why: 'INNER JOIN became CROSS JOIN, which returns every combination of rows.' },
+  { re: /\bCOMMIT\b/, to: 'ROLLBACK', why: 'COMMIT became ROLLBACK, so the changes are undone instead of saved.' },
+  { re: /\bROLLBACK\b/, to: 'COMMIT', why: 'ROLLBACK became COMMIT, so bad changes are saved.' },
+  { re: /\bASC\b/, to: 'DESC', why: 'ASC became DESC, so the sort order is reversed.' }, { re: /\bDESC\b/, to: 'ASC', why: 'DESC became ASC, so the sort order is reversed.' },
+  { re: /\bMAX\(/i, to: 'MIN(', why: 'MAX became MIN.' }, { re: /\bMIN\(/i, to: 'MAX(', why: 'MIN became MAX.' },
+  { re: /\bUNIQUE\s+/i, to: '', test: l => /CREATE\s+UNIQUE/i.test(l), why: 'UNIQUE was removed, so duplicates are allowed again.' },
+  { re: /\b([ijk])\s*=\s*0\b/, to: '$1 = 1', why: 'The counter now starts at 1 instead of 0, so the first item is skipped.' },
+  { re: /;\s*$/, to: '', test: l => l.trim().length > 4 && !/^\s*(\/\/|--|#)/.test(l), why: 'The semicolon at the end of the line was removed (syntax error).' },
+  { re: /\)(?=[^)]*$)/, to: '', test: l => /\(/.test(l) && (l.match(/\(/g) || []).length === (l.match(/\)/g) || []).length, why: 'A closing parenthesis ")" was removed (syntax error).' }
+];
+function bugItems(code, base) {
+  const lines = code.split('\n').slice(0, 40), out = [];
+  const order = BUGS.map((b, i) => i).sort((a, b) => hash(code + a).localeCompare(hash(code + b)));
+  lines.forEach((l, i) => {
+    if (out.length >= 6 || l.trim().length < 4 || /^\s*(\/\/|--|#|\/\*|\*)/.test(l)) return;
+    for (const k of order) { const r = BUGS[k]; if (!r.re.test(l) || (r.test && !r.test(l))) continue; const bugged = l.replace(r.re, r.to); if (bugged === l) continue; out.push({ ...base, id: 'bug:' + hash(code + '|' + i + '|' + k), type: 'bug', code: lines.join('\n'), line: i, bugged, orig: l, why: r.why }); break; }
+  });
+  return out;
+}
+
+/* ---------- quiz UI ---------- */
+const MODES = [
+  { k: 'mix', b: 'All-Out Review', s: 'Mixed', d: 'A bit of everything. Weak and due items come first.' },
+  { k: 'terms', b: 'Knowledge Check', s: 'Terms ↔ definitions', d: 'Name the term from its description, or pick the right definition.' },
+  { k: 'blank', b: 'Missing Intel', s: 'Fill in the blank', d: 'Type the missing word, name or code keyword.' },
+  { k: 'img', b: 'Visual Recon', s: 'Image questions', d: 'Which topic is this picture from?' },
+  { k: 'bug', b: 'Bug Hunt', s: 'Code review', d: 'One line of real code was changed to add a bug. Find the line. Uses code from the lesson and code you paste.' },
+  { k: 'weak', b: 'Target Practice', s: 'Weak spots & due', d: 'Only the items you missed and the day-3 / day-7 retests that are due.' },
+  { k: 'look', b: 'Double Trouble', s: 'Look-alikes', d: 'The pairs you keep mixing up, side by side.' },
+  { k: 'ai', b: 'Navigator Intel', s: 'Claude questions', d: 'Questions Claude wrote from this lesson: scenarios, which-is-NOT, predict the code output, real bugs.', navi: true }
+];
+function codeSnips(d) { const all = []; d.sections.forEach((s, si) => s.subs.forEach((sb, bi) => sb.blocks.forEach(b => { if (b.t === 'code') all.push({ text: b.text, si, bi }); }))); (d.snips || []).forEach(s => all.push({ text: s.text, si: -1, bi: -1, snip: true })); return all; }
+function renderQuizSetup() {
+  const el = $('#quiz'), d = S.deck;
+  if (!d) { el.innerHTML = emptyHtml('Battle Mode', 'Interactive quiz'); return; }
+  const ctx = itemsOf(d), count = t => ctx.items.filter(t).length;
+  const avail = { mix: ctx.items.length, terms: count(i => /d2t|t2d|col/.test(i.type)), blank: count(i => /clz|code/.test(i.type)), img: count(i => i.type === 'img'), bug: count(i => i.type === 'bug'), weak: count(i => isDue(S.stats[i.id])), look: Object.keys(S.conf).length, ai: count(i => i.type === 'ai') };
+  const modes = MODES.filter(m => !m.navi || S.ai);
+  let m = S.qmode && modes.some(x => x.k === S.qmode) ? S.qmode : 'mix';
+  el.innerHTML = '<h1 class="ttl">Battle <em>Mode</em></h1><p class="sub">Interactive quiz · ' + esc(d.title) + ' · ' + ctx.items.length + ' questions ready</p>' +
+    '<div class="bsel"><div class="modes" role="listbox" aria-label="Choose a mode">' + modes.map(x => '<button class="mode' + (x.navi ? ' navi' : '') + (x.k === m ? ' on' : '') + '" role="option" aria-selected="' + (x.k === m) + '" data-m="' + x.k + '"' + (!avail[x.k] && x.k !== 'ai' && x.k !== 'bug' ? ' disabled' : '') + '><span><b>' + x.b + '</b><small>' + x.s + '</small></span><span class="n">' + (avail[x.k] || 0) + '</span></button>').join('') + '</div>' +
+    '<div class="brief" id="brief"></div></div>';
+  const brief = () => {
+    const x = MODES.find(y => y.k === m), n = avail[m] || 0;
+    let h = '<h3>' + x.b + '</h3><div class="pl">' + x.s + (x.navi ? ' · Navigator (Claude)' : '') + '</div><p>' + esc(x.d) + '</p>';
+    if (m === 'bug') {
+      const sn = codeSnips(d);
+      h += '<div class="field"><label for="codeIn">Paste code to review</label><textarea id="codeIn" spellcheck="false" style="min-height:120px;border:3px solid #111;padding:10px;font:14px/1.45 Consolas,monospace;width:100%;color:#111;background:#fff" placeholder="SELECT name FROM students WHERE age >= 18 ORDER BY name ASC;"></textarea></div><div class="row" style="margin-bottom:12px"><button class="btn sm" id="codeAdd">Add code</button><span class="note" style="color:#444">' + sn.length + ' code block' + (sn.length === 1 ? '' : 's') + ' in this lesson · ' + n + ' bug questions</span></div>';
+      if ((d.snips || []).length) h += '<div class="note" style="color:#444;margin:-6px 0 12px">Your pasted code: ' + d.snips.map((s, i) => '<button class="btn sm" data-rmsnip="' + i + '" style="min-height:30px;font-size:13px;padding:3px 10px" aria-label="Remove pasted code ' + (i + 1) + '">#' + (i + 1) + ' ✕</button>').join(' ') + '</div>';
+    }
+    if (m !== 'ai' || n) h += '<div class="field"><label for="qsec">Section</label><select id="qsec"><option value="-1">All sections</option>' + d.sections.map((s, i) => '<option value="' + i + '">' + esc(s.title) + '</option>').join('') + '</select></div>' +
+      '<div class="field"><label for="qn">Questions</label><select id="qn"><option>10</option><option selected>20</option><option>40</option><option value="999">All</option></select></div>' +
+      '<label class="exam"><input type="checkbox" id="qexam"><span><b>Final Showdown</b><small>Exam mode: no answers, hints or score until the end</small></span></label>' +
+      '<button class="btn red go" id="qgo"' + (n ? '' : ' disabled') + '>Start battle</button>';
+    if (S.ai && (m === 'ai' || m === 'mix')) h += '<div class="navbox"><span class="chip navi">Navigator · Claude</span><div style="margin-top:6px">Sends this lesson\'s text to Claude to write harder questions. Normal battles stay local.</div><button class="btn sm nav-btn" id="aiGen">Write questions</button><div id="aiOut" class="note" style="color:#333;margin-top:6px"></div></div>';
+    if (S.ai && m === 'bug') h += '<div class="navbox"><span class="chip navi">Navigator · Claude</span><div style="margin-top:6px">Sends your code to Claude to find real bugs and write review questions.</div><button class="btn sm nav-btn" id="aiBug"' + (codeSnips(d).length ? '' : ' disabled') + '>Review my code</button><div id="aiOut" class="note" style="color:#333;margin-top:6px"></div></div>';
+    if (m === 'look' && !n) h += '<p class="note" style="color:#444">Nothing yet: pairs land here when you pick a wrong term.</p>';
+    $('#brief').innerHTML = h;
+    if ($('#qgo')) $('#qgo').onclick = () => startQuiz(m, +$('#qsec').value, +$('#qn').value, $('#qexam').checked);
+    if ($('#aiGen')) $('#aiGen').onclick = () => genAI();
+    if ($('#aiBug')) $('#aiBug').onclick = () => genBugAI();
+    if ($('#codeAdd')) $('#codeAdd').onclick = addCode;
+    document.querySelectorAll('[data-rmsnip]').forEach(b => b.onclick = async () => { d.snips.splice(+b.dataset.rmsnip, 1); await store.putDeck(d); renderQuizSetup(); });
+  };
+  el.querySelectorAll('.mode').forEach(b => b.onclick = () => { m = b.dataset.m; S.qmode = m; el.querySelectorAll('.mode').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-selected', x === b); }); brief(); });
+  brief();
+}
+async function addCode() {
+  const t = ($('#codeIn').value || '').replace(/\s+$/, '');
+  if (!t.trim()) { toast('Paste some code first.'); return; }
+  const d = S.deck; d.snips = d.snips || []; d.snips.push({ text: t, at: Date.now() });
+  await store.putDeck(d); S.qmode = 'bug'; renderQuizSetup();
+  const n = bugItems(t, {}).length; toast(n ? 'Added. ' + n + ' bug question' + (n === 1 ? '' : 's') + ' from this code.' : 'Added, but no line could be turned into a bug. Try code with comparisons, joins, loops or semicolons.', 5000);
+}
+function poolFor(mode, sec) {
+  const ctx = itemsOf(S.deck); let it = ctx.items.filter(i => sec < 0 || i.si === sec || (i.type === 'bug' && i.si < 0));
+  if (mode === 'terms') it = it.filter(i => /d2t|t2d|col/.test(i.type));
+  if (mode === 'blank') it = it.filter(i => /clz|code/.test(i.type));
+  if (mode === 'img') it = it.filter(i => i.type === 'img');
+  if (mode === 'bug') it = it.filter(i => i.type === 'bug');
+  if (mode === 'ai') it = it.filter(i => i.type === 'ai');
+  if (mode === 'weak') it = it.filter(i => isDue(S.stats[i.id]));
+  if (mode === 'look') { const ids = new Set(Object.keys(S.conf).flatMap(k => k.split('|'))); it = it.filter(i => i.f && ids.has(i.f.id) && /d2t|t2d/.test(i.type)); }
+  const score = i => { const s = S.stats[i.id]; return isDue(s) ? 0 : !s ? 1 : mastered(s) ? 3 : 2; };
+  const sorted = shuffle(it).sort((a, b) => score(a) - score(b));
+  return { ctx, items: sorted };
+}
+function startQuiz(mode, sec, n, exam) {
+  const { ctx, items } = poolFor(mode, sec);
+  if (!items.length) { toast('No questions for that choice yet.'); return; }
+  const picked = [], usedF = new Set();
+  let src = items;
+  if (mode === 'mix') { const groups = {}; items.forEach(i => { const g = i.type === 'img' ? 'img' : /clz|code/.test(i.type) ? 'blank' : i.type === 'ai' ? 'ai' : i.type === 'bug' ? 'bug' : 'terms'; (groups[g] = groups[g] || []).push(i); }); const order = ['terms', 'ai', 'blank', 'terms', 'img', 'bug']; src = []; let k = 0; while (src.length < items.length) { const g = groups[order[k++ % order.length]]; if (g && g.length) src.push(g.shift()); if (k > items.length * 6) break; } Object.values(groups).forEach(g => src.push(...g)); }
+  for (const i of src) { const k = i.f ? i.f.id : i.type === 'bug' ? 'bug' + i.code + i.line : i.id; if (usedF.has(k) && items.length > n) continue; usedF.add(k); picked.push(i); if (picked.length >= n) break; }
+  for (const i of src) { if (picked.length >= n) break; if (!picked.includes(i)) picked.push(i); }
+  S.quiz = { mode, sec, exam, ctx, list: shuffle(picked.slice(0, n)).sort((a, b) => (isDue(S.stats[b.id]) ? 1 : 0) - (isDue(S.stats[a.id]) ? 1 : 0)), i: 0, right: 0, answers: [] };
+  S.quiz.qs = S.quiz.list.map(it => makeQuestion(it, ctx));
+  showQ();
+}
+function showQ() {
+  const Q = S.quiz, el = $('#quiz');
+  if (Q.i >= Q.list.length) return showResults();
+  const q = Q.qs[Q.i], N = Q.list.length;
+  const segs = N <= 40 ? '<div class="segs" aria-hidden="true">' + Q.list.map((_, k) => '<i class="' + (k === Q.i ? 'cur' : k < Q.i ? (Q.exam ? 'done' : (Q.answers[k] && Q.answers[k].ok ? 'hit' : 'miss')) : '') + '"></i>').join('') + '</div>' : '<div class="segs" aria-hidden="true"><i class="done" style="flex:' + Q.i + '"></i><i class="cur" style="flex:1"></i><i style="flex:' + (N - Q.i - 1) + '"></i></div>';
+  const tagNavi = /Claude/.test(q.tag);
+  el.innerHTML = (Q.exam ? '<div class="examflag">Final Showdown · exam mode<i></i></div>' : '') +
+    '<div class="hud"><div class="qno">' + (Q.i + 1) + '<small>/ ' + N + '</small></div>' + segs + '<div class="score">' + (Q.exam ? 'Answered<b>' + Q.i + '</b>' : 'Hits<b>' + Q.right + '</b>') + '</div></div>' +
+    '<div class="qcard' + (Q.exam ? ' exam-on' : '') + '" id="qcard"><span class="qtag' + (tagNavi ? ' navi' : '') + '">' + esc(q.tag) + '</span><div class="qp" id="qp">' + esc(q.prompt) + (q.em ? '<em>' + esc(q.em) + '</em>?' : '') + '</div>' +
+    (q.img != null ? '<img class="qimg" alt="Picture to identify" src="' + S.deck.images[q.img].src + '">' : '') +
+    (q.stem ? (q.code ? '<pre class="stem">' + esc(q.stem) + '</pre>' : '<div class="stem">' + esc(q.stem) + '</div>') : '') +
+    (q.typed ? '<form class="typein" id="tform"><input id="tin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type your answer" aria-label="Your answer"><button class="btn red">Check</button>' + (Q.exam ? '' : '<button type="button" class="btn" id="hint">Hint</button>') + '</form>'
+      : '<div class="opts" role="group" aria-labelledby="qp">' + q.options.map((o, i) => '<button class="opt" data-i="' + i + '"><span class="n">' + (i + 1) + '</span><span>' + esc(o.text) + '</span><span class="m"></span></button>').join('') + '</div>') +
+    '<div id="fb"></div></div><div class="qnav"><div class="row"><button class="btn sm" id="qquit">← Modes</button><button class="btn sm" id="qread" aria-label="Read the question aloud">▶ Listen</button></div><span class="where">' + (Q.exam ? '' : esc(q.where)) + '</span><button class="btn red" id="qnext" hidden>Next →</button></div>';
+  $('#qquit').onclick = () => { S.quiz = null; renderQuizSetup(); };
+  $('#qread').onclick = () => speak(q.prompt + (q.em || '') + '. ' + (q.code ? '' : (q.stem || '')) + '. ' + (q.options || []).map((o, i) => 'Option ' + (i + 1) + ': ' + o.text).join('. '));
+  $('#qnext').onclick = next;
+  if (q.typed) { $('#tin').focus(); $('#tform').onsubmit = e => { e.preventDefault(); answerTyped($('#tin').value); }; if ($('#hint')) $('#hint').onclick = () => { $('#hint').textContent = q.hint; }; }
+  else el.querySelectorAll('.opt').forEach(b => b.onclick = () => answer(+b.dataset.i));
+}
+function lev(a, b) { const m = a.length, n = b.length, d = Array.from({ length: m + 1 }, (_, i) => [i]); for (let j = 1; j <= n; j++) d[0][j] = j; for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[m][n]; }
+function answerTyped(v) {
+  const Q = S.quiz, q = Q.qs[Q.i], it = Q.list[Q.i];
+  if (q.done) return; q.done = true;
+  const a = norm(v), b = norm(q.answer), ok = !!a && (a === b || (b.length > 4 && lev(a, b) <= Math.floor(b.length / 5)));
+  record(it.id, ok); if (ok) Q.right++; Q.answers.push({ q, ok, given: v });
+  $('#tin').disabled = true;
+  if (Q.exam) return next();
+  feedback(q, ok, it, ok ? '' : (v ? 'You wrote "' + v + '".' : ''));
+}
+function answer(i) {
+  const Q = S.quiz, q = Q.qs[Q.i], it = Q.list[Q.i];
+  if (q.done) return; q.done = true;
+  const ok = i === q.answer;
+  record(it.id, ok, q.options[i].fid, q.fid); if (ok) Q.right++; Q.answers.push({ q, ok, given: q.options[i].text });
+  document.querySelectorAll('.opt').forEach((b, k) => { b.disabled = true; if (Q.exam) { if (k === i) { b.classList.add('pick'); b.querySelector('.m').textContent = 'Locked in'; } } else { if (k === q.answer) { b.classList.add('ok'); b.querySelector('.m').textContent = '✓ Answer'; } else if (k === i) { b.classList.add('bad'); b.querySelector('.m').textContent = '✗ Your pick'; } } });
+  if (Q.exam) { setTimeout(next, 250); return; }
+  feedback(q, ok, it, '', i);
+}
+const HIT = ['Direct hit!', 'Correct!', 'Critical!', 'Nailed it!'];
+function feedback(q, ok, it, extra, picked) {
+  const card = $('#qcard'), imp = document.createElement('div');
+  imp.className = 'impact' + (ok ? '' : ' miss'); imp.setAttribute('aria-hidden', 'true');
+  imp.innerHTML = burstSvg(ok ? '#FFD600' : '#E60026', '#111') + '<span>' + (ok ? HIT[Math.floor(Math.random() * HIT.length)] : 'Missed!') + '</span>';
+  card.append(imp); setTimeout(() => imp.remove(), 1600);
+  const wrongs = (q.options || []).map((o, k) => ({ o, k })).filter(x => x.k !== q.answer && x.o.why);
+  let h = '<details class="brk ' + (ok ? 'ok' : 'bad') + '" open><summary><span>' + (ok ? 'Correct · intel breakdown' : 'Target identified · intel breakdown') + '</span></summary><div class="in">' + (extra ? '<div class="muted" style="margin-bottom:6px">' + esc(extra) + '</div>' : '');
+  h += '<div class="ans"><b>Correct answer</b>' + esc(q.right) + '</div>';
+  if (wrongs.length) h += '<div class="wl">What the other options actually mean</div><ul>' + wrongs.map(x => '<li' + (x.k === picked ? ' style="color:var(--yellow)"' : '') + '><b>' + esc(x.o.text.length > 60 ? x.o.text.slice(0, 57) + '…' : x.o.text) + ':</b> ' + esc(x.o.why) + (x.k === picked ? ' <span class="chip yel" style="margin-left:4px">your pick</span>' : '') + '</li>').join('') + '</ul>';
+  if (q.gold) h += '<div class="gold"><b>Golden one-liner:</b> ' + esc(q.gold) + '</div>';
+  h += '<div class="row" style="margin-top:12px">' + (it.si >= 0 ? '<button class="btn sm" id="seeRv">Open in Intel Report</button>' : '') + (S.ai && !ok ? '<button class="btn sm nav-btn" id="askAi">Navigator · Ask Claude why</button>' : '') + '</div><div id="aiTxt"></div></div></details>';
+  $('#fb').innerHTML = h;
+  $('#qnext').hidden = false; $('#qnext').focus();
+  if ($('#seeRv')) $('#seeRv').onclick = () => { location.hash = 'reviewer'; setTimeout(() => { const t = document.getElementById('s' + (it.si || 0)); if (t) t.scrollIntoView(); }, 80); };
+  if ($('#askAi')) $('#askAi').onclick = () => explainAI(q, it, picked);
+}
+function next() { const Q = S.quiz; Q.i++; showQ(); window.scrollTo(0, Math.min(window.scrollY, $('#v-quiz').offsetTop)); }
+function showResults() {
+  const Q = S.quiz, el = $('#quiz'), pct = Math.round(Q.right / Q.list.length * 100);
+  const miss = Q.answers.filter(a => !a.ok);
+  if (!Q.logged) { Q.logged = true; S.sessions.push({ t: Date.now(), mode: Q.mode, n: Q.list.length, right: Q.right, exam: !!Q.exam }); if (S.sessions.length > 200) S.sessions.splice(0, S.sessions.length - 200); saveProgress(); }
+  const mname = (MODES.find(x => x.k === Q.mode) || {}).b || 'Battle';
+  window.scrollTo(0, 0);
+  el.innerHTML = '<div class="res"><svg class="slash" viewBox="-10 -2 120 104" aria-hidden="true"><polygon points="' + BURST + '" fill="#E60026"/></svg>' +
+    '<h2>Mission<br>complete!</h2><div class="pct">' + pct + '%</div><div class="of">' + Q.right + ' of ' + Q.list.length + ' right · ' + esc(mname) + (Q.exam ? ' · Final Showdown' : '') + '</div>' +
+    (miss.length ? '<div class="missed"><div style="background:none;border:0;padding:0;font:400 26px var(--fd);text-transform:uppercase">Review these</div>' + miss.map(a => '<div><b>' + esc((a.q.em || a.q.stem || a.q.prompt).slice(0, 400)) + '</b><br>Answer: ' + esc(a.q.right) + (a.given ? '<br><span class="you">You answered: ' + esc(a.given) + '</span>' : '') + '</div>').join('') + '</div>' : '<p style="position:relative;font:800 20px var(--fc);text-transform:uppercase">Clean sweep. No misses.</p>') +
+    '<div class="row" style="margin-top:20px;position:relative">' + (miss.length ? '<button class="btn red" id="redo">Retry the misses</button>' : '') + '<button class="btn" id="again">New battle</button><a class="btn" href="#weak">Target List</a></div></div>';
+  if ($('#redo')) $('#redo').onclick = () => { const its = Q.list.filter((_, i) => !Q.answers[i].ok); S.quiz = { ...Q, list: its, qs: its.map(it => makeQuestion(it, Q.ctx)), i: 0, right: 0, answers: [], logged: false }; showQ(); };
+  $('#again').onclick = () => { S.quiz = null; renderQuizSetup(); };
+}
+document.addEventListener('keydown', e => {
+  if (location.hash !== '#quiz' || !S.quiz || e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA') return;
+  const q = S.quiz.qs && S.quiz.qs[S.quiz.i]; if (!q) return;
+  if (/^[1-9]$/.test(e.key) && !q.typed && !q.done && +e.key <= q.options.length) answer(+e.key - 1);
+  else if (e.key === 'Enter' && q.done && !$('#qnext').hidden) { e.preventDefault(); next(); }
+});
+
+/* ---------- Navigator (Claude, only when the page runs inside Claude) ---------- */
+function sectionText(si) { const d = S.deck, s = d.sections[si]; if (!s) return ''; const sub = { ...d, sections: [s], lines: [], objectives: [] }; return deckText(sub, false).slice(0, 14000); }
+function keepAi(d, q, si, kind) {
+  if (!q || typeof q.q !== 'string' || !Array.isArray(q.options) || q.options.length < 2 || !(q.answer >= 0 && q.answer < q.options.length)) return false;
+  d.ai.push({ q: String(q.q), kind: String(kind || q.kind || ''), code: typeof q.code === 'string' ? q.code : '', options: q.options.map(String), answer: q.answer | 0, why: String(q.why || ''), wrong: Array.isArray(q.wrong) ? q.wrong.map(x => String(x || '')) : [], oneLiner: String(q.oneLiner || ''), quote: String(q.quote || ''), si });
+  return true;
+}
+const AI_JSON = 'Return only JSON: {"questions":[{"kind":"scenario|not|compare|order|code|bug|recall","q":"question","code":"code snippet or empty","options":["","","",""],"answer":0,"why":"why the answer is right, one sentence","wrong":["for each option: why it is wrong, or empty for the right one"],"oneLiner":"a short memory hook","quote":"the exact sentence or line this is based on"}]}';
+function aiErr(e, out) { if (out) out.textContent = e && e.code === 'not_granted' ? 'Claude access was turned off for this page.' : e && e.code === 'rate_limited' ? 'Claude is busy. Try again in a minute.' : 'Claude could not write questions this time.'; if (e && e.code === 'not_granted') { S.ai = null; } }
+async function genAI() {
+  if (!S.ai || S.aiBusy) return;
+  const d = S.deck, out = $('#aiOut'); S.aiBusy = true; d.ai = d.ai || [];
+  const secs = $('#qsec') && +$('#qsec').value >= 0 ? [+$('#qsec').value] : d.sections.map((_, i) => i);
+  let made = 0;
+  try {
+    for (const si of secs) {
+      if (out) out.textContent = 'Navigator is writing questions for "' + d.sections[si].title + '" (' + (secs.indexOf(si) + 1) + ' of ' + secs.length + ')…';
+      const prompt = 'You write exam questions for IT students from their lesson reviewer. Use ONLY facts stated in the text below; never invent facts. Write ' + Math.min(12, 4 + factsOf(d).filter(f => f.si === si).length) + ' multiple-choice questions that test understanding, not just recall. Mix these kinds: "scenario" (a short situation; which concept/technique/tool applies), "not" (which statement is NOT true / NOT an example), "compare" (look-alike concepts), "order" (what came first / sequence), and, only if the text contains code or SQL, "code" (predict the output or spot the error; put the code in the code field). Every question has exactly 4 options of similar length, one correct. No "all of the above".\n' + AI_JSON + '\n\nTEXT:\n' + sectionText(si);
+      const res = await S.ai.json(prompt, { modelTier: 'default' });
+      for (const q of ((res && res.questions) || [])) if (keepAi(d, q, si)) made++;
+      await store.putDeck(d);
+    }
+    toast('Navigator wrote ' + made + ' questions.');
+    S.qmode = 'ai'; renderQuizSetup();
+  } catch (e) { aiErr(e, out); if (made) await store.putDeck(d); }
+  finally { S.aiBusy = false; }
+}
+async function genBugAI() {
+  if (!S.ai || S.aiBusy) return;
+  const d = S.deck, out = $('#aiOut'), sn = codeSnips(d); if (!sn.length) return;
+  S.aiBusy = true; d.ai = d.ai || []; let made = 0;
+  try {
+    if (out) out.textContent = 'Navigator is reviewing ' + sn.length + ' code block' + (sn.length === 1 ? '' : 's') + '…';
+    const prompt = 'You are reviewing code for IT students. For the code below, write up to 8 multiple-choice code-review questions: "bug" (which line has a bug / what is wrong, using real problems in the code, or a realistic one-line change you describe), "code" (predict the output or result), and "fix" (which change fixes it). Quote the code you ask about in the code field. Exactly 4 options, one correct. Do not invent APIs.\n' + AI_JSON + '\n\nCODE:\n' + sn.map((s, i) => '--- snippet ' + (i + 1) + ' ---\n' + s.text).join('\n').slice(0, 12000);
+    const res = await S.ai.json(prompt, { modelTier: 'default' });
+    for (const q of ((res && res.questions) || [])) if (keepAi(d, q, Math.max(0, sn[0].si), q.kind || 'bug')) made++;
+    await store.putDeck(d); toast('Navigator wrote ' + made + ' code-review questions. Find them in Navigator Intel.', 5000);
+    S.qmode = 'ai'; renderQuizSetup();
+  } catch (e) { aiErr(e, out); }
+  finally { S.aiBusy = false; }
+}
+async function explainAI(q, it, picked) {
+  const box = $('#aiTxt'), btn = $('#askAi'); if (!box || !S.ai) return;
+  btn.disabled = true; box.className = 'ai'; box.innerHTML = '<span class="navl">NAVIGATOR · CLAUDE</span><span id="aiBody">Thinking…</span>';
+  const body = $('#aiBody');
+  const prompt = 'A student got this quiz question wrong. Using ONLY the lesson text (or the code shown), answer in plain text with exactly these three parts:\nWhy the answer is right: (2 sentences)\nWhy the others are wrong: (one line per wrong option)\nGolden one-liner: (one short memory hook)\n\nQuestion: ' + q.prompt + (q.em || '') + '\n' + (q.stem ? 'Given:\n' + q.stem + '\n' : '') + (q.options ? 'Options:\n' + q.options.map((o, i) => (i + 1) + '. ' + o.text).join('\n') + '\n' : '') + 'Correct: ' + (q.typed ? q.answer : q.options[q.answer].text) + '\nStudent picked: ' + (picked != null && q.options ? q.options[picked].text : '(typed answer)') + '\n\nLESSON TEXT:\n' + sectionText(Math.max(0, it.si || 0));
+  try { const r = await S.ai(prompt, { modelTier: 'quick', onText: ({ text }) => { body.textContent = text; } }); body.textContent = r.text; }
+  catch (e) { body.textContent = e && e.code === 'rate_limited' ? 'Claude is busy. Try again in a minute.' : 'Claude could not answer this time.'; btn.disabled = false; }
+}
+
+/* ---------- Listen Mode ---------- */
+function listenState(on) { const l = $('#listen'); if (l) l.classList.toggle('on', !!on); }
+function speak(text) {
+  const rate = +($('#rate') ? $('#rate').value : 1) || 1;
+  text = plain(text).slice(0, 1900);
+  if (S.tts) { listenState(true); S.tts.speak(text, { rate }).catch(() => {}).finally(() => listenState(false)); return; }
+  if ('speechSynthesis' in window) { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text); u.rate = rate; u.onend = u.onerror = () => listenState(false); listenState(true); speechSynthesis.speak(u); }
+  else toast('Read aloud is not available in this browser.');
+}
+function stopSpeak() { try { if (S.tts) S.tts.stop(); } catch (e) {} try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch (e) {} listenState(false); }
+
+/* ---------- Skill Cards ---------- */
+function renderCards() {
+  const el = $('#cards'), d = S.deck;
+  if (!d) { el.innerHTML = emptyHtml('Skill Cards', 'Flashcards'); return; }
+  if (!S.cards || S.cards.deck !== d.id) {
+    const facts = factsOf(d).filter(f => f.kind !== 'col');
+    const cards = [...facts.map(f => ({ id: 'card:' + f.id, front: f.term, back: plain(f.def), si: f.si })), ...d.sections.flatMap((s, si) => s.subs.flatMap(sb => sb.imgs.map(k => ({ id: 'cimg:' + k, img: k, front: '', back: sb.title, si }))))];
+    const sc = c => { const s = S.stats[c.id]; return isDue(s) ? 0 : !s ? 1 : 2; };
+    S.cards = { deck: d.id, list: shuffle(cards).sort((a, b) => sc(a) - sc(b)), i: 0, flip: false, got: 0 };
+  }
+  const C = S.cards;
+  const head = '<h1 class="ttl">Skill <em>Cards</em></h1><p class="sub">Flashcards · ' + esc(d.title) + '</p>';
+  if (!C.list.length) { el.innerHTML = head + '<div class="empty"><p class="muted">This lesson has no term–definition pairs or pictures to make cards from.</p></div>'; return; }
+  if (C.i >= C.list.length) { el.innerHTML = head + '<div class="empty"><div class="ttl" style="font-size:44px">Deck cleared!</div><p>' + C.got + ' of ' + C.list.length + ' marked as known.</p><button class="btn red" id="cagain">Shuffle and go again</button></div>'; $('#cagain').onclick = () => { S.cards = null; renderCards(); }; return; }
+  const c = C.list[C.i], sec = d.sections[c.si] ? d.sections[c.si].title : '';
+  const front = c.img != null ? '<img alt="Picture to identify" src="' + d.images[c.img].src + '"><div class="h">What topic is this?</div>' : '<div class="t">' + esc(c.front) + '</div><div class="h">Say the definition out loud, then flip</div>';
+  const back = c.img != null ? '<div class="t">' + esc(c.back) + '</div>' : '<div class="t">' + esc(c.front) + '</div><div class="d">' + esc(c.back) + '</div>';
+  el.innerHTML = head + '<div class="skbar" style="margin-top:16px"><div class="segs" aria-hidden="true"><i class="done" style="flex:' + C.i + '"></i><i class="cur" style="flex:1"></i><i style="flex:' + (C.list.length - C.i - 1) + '"></i></div><span style="font:400 22px var(--fd)">' + (C.i + 1) + ' / ' + C.list.length + '</span></div>' +
+    '<div class="skc"><button class="flip' + (C.flip ? ' on' : '') + '" id="flip" aria-label="' + (C.flip ? 'Card answer showing. Press to flip back' : 'Card question showing. Press to flip') + '"><div class="face f" aria-hidden="' + C.flip + '"><span class="ring"></span><span class="corner">★</span>' + front + '<div class="h">' + esc(sec) + '</div></div><div class="face b" aria-hidden="' + !C.flip + '"><span class="ht2"></span>' + back + '<div class="h">' + esc(sec) + '</div></div></button></div>' +
+    '<div class="row" style="justify-content:center;margin-top:18px"><button class="btn" id="cflip">Flip</button><button class="btn" id="cmiss" ' + (C.flip ? '' : 'disabled') + '>Missed it</button><button class="btn red" id="cgot" ' + (C.flip ? '' : 'disabled') + '>Got it</button><button class="btn sm" id="cread" aria-label="Read this card aloud">▶ Listen</button></div>' +
+    '<div class="keys"><span><kbd>Space</kbd> flip</span><span><kbd>1</kbd> missed it</span><span><kbd>2</kbd> got it</span></div>';
+  const flip = () => { C.flip = !C.flip; const f = $('#flip'); f.classList.toggle('on', C.flip); setTimeout(renderCards, matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 380); };
+  $('#flip').onclick = flip; $('#cflip').onclick = flip;
+  $('#cmiss').onclick = () => { record(c.id, false); C.list.push(c); C.i++; C.flip = false; renderCards(); };
+  $('#cgot').onclick = () => { record(c.id, true); C.got++; C.i++; C.flip = false; renderCards(); };
+  $('#cread').onclick = () => speak(C.flip ? c.back : (c.front || 'What topic is this picture from?'));
+}
+document.addEventListener('keydown', e => {
+  if (location.hash !== '#cards' || !S.cards || /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+  if (e.key === ' ') { e.preventDefault(); $('#cflip') && $('#cflip').click(); }
+  if (e.key === '1' && S.cards.flip && $('#cmiss')) $('#cmiss').click();
+  if (e.key === '2' && S.cards.flip && $('#cgot')) $('#cgot').click();
+});
+
+/* ---------- Shadow Files ---------- */
+function renderAtlas() {
+  const el = $('#atlas'), d = S.deck;
+  if (!d) { el.innerHTML = emptyHtml('Shadow Files', 'Image quiz'); return; }
+  const list = d.sections.flatMap((s, si) => s.subs.flatMap(sb => sb.imgs.map(k => ({ k, si, title: sb.title, sec: s.title }))));
+  const head = '<div class="row" style="justify-content:space-between;align-items:flex-end"><div><h1 class="ttl">Shadow <em>Files</em></h1><p class="sub">Image quiz · name each picture, then reveal</p></div>' + (list.length ? '<div class="row"><button class="btn sm" id="ashuf">Shuffle files</button><button class="btn sm red" id="aquiz">Multiple-choice version</button></div>' : '') + '</div>';
+  if (!list.length) { el.innerHTML = head + '<div class="empty"><p class="muted">No pictures in this lesson. Pictures from slides, Word files and PDFs show up here as case files.</p></div>'; return; }
+  el.innerHTML = head + '<div class="files2">' +
+    (S.atlasOrder && S.atlasOrder.length === list.length ? S.atlasOrder.map(i => list[i]) : list).map((x, n) => '<article class="dos"><span class="tab">Case file</span><span class="lbl">Unknown #' + (n + 1) + '</span><div class="ph"><img alt="Unknown picture ' + (n + 1) + ', press to zoom" src="' + d.images[x.k].src + '" data-z="' + x.k + '" tabindex="0"></div><div class="b"><button class="btn sm" data-r="' + n + '">I\'ve named it · reveal</button><div class="ans" hidden><span class="stamp">Identified</span><span class="muted" style="color:#555">' + esc(x.sec) + '</span><b>' + esc(x.title) + '</b><div class="row" style="margin-top:8px"><button class="btn sm ghost" data-g="0" data-k="' + x.k + '">I was wrong</button><button class="btn sm" data-g="1" data-k="' + x.k + '">I was right</button></div></div></div></article>').join('') + '</div>';
+  el.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { b.hidden = true; b.nextElementSibling.hidden = false; });
+  el.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { record('cimg:' + b.dataset.k, b.dataset.g === '1'); b.parentElement.innerHTML = '<span class="pill' + (b.dataset.g === '1' ? ' ok' : '') + '">' + (b.dataset.g === '1' ? 'Got it' : 'Will come back') + '</span>'; });
+  const zoom = im => { const z = document.createElement('div'); z.className = 'zoom'; z.innerHTML = '<img alt="Zoomed picture" src="' + d.images[+im.dataset.z].src + '">'; z.onclick = () => z.remove(); document.body.append(z); };
+  el.querySelectorAll('[data-z]').forEach(im => { im.onclick = () => zoom(im); im.onkeydown = e => { if (e.key === 'Enter') zoom(im); }; });
+  $('#ashuf').onclick = () => { S.atlasOrder = shuffle(list.map((_, i) => i)); renderAtlas(); };
+  $('#aquiz').onclick = () => { location.hash = 'quiz'; setTimeout(() => startQuiz('img', -1, 20, false), 30); };
+}
+
+/* ---------- Target List ---------- */
+function renderWeak() {
+  const el = $('#weak'), d = S.deck;
+  if (!d) { el.innerHTML = emptyHtml('Target List', 'Weak spots'); return; }
+  const { items, facts } = itemsOf(d);
+  const due = items.filter(i => isDue(S.stats[i.id])), weak = items.filter(i => isWeak(S.stats[i.id])), fixed = items.filter(i => mastered(S.stats[i.id])), tried = items.filter(i => S.stats[i.id]).length;
+  const label = i => { if (i.f) return i.f.term; if (i.type === 'img') return 'Picture: ' + i.answer; if (i.type === 'ai') return i.q.q; if (i.type === 'bug') return 'Bug hunt: ' + i.bugged.trim(); return (i.stem || '').slice(0, 90); };
+  const conf = Object.entries(S.conf).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([k, n]) => { const [a, b] = k.split('|').map(id => facts.find(f => f.id === id)); return a && b ? { a, b, n } : null; }).filter(Boolean);
+  el.innerHTML = '<div class="tl"><div><h1 class="ttl">Target <em>List</em></h1><p class="sub">Weak spots · ' + esc(d.title) + ' · fixed after 2 right in a row; misses come back on day 3 and day 7</p></div>' +
+    '<div class="slabs"><div class="slab hot"><b>' + due.length + '</b><div class="nm">Active targets</div><small>Due now</small></div><div class="slab red"><b>' + weak.length + '</b><div class="nm">Unresolved</div><small>Open weaknesses</small></div><div class="slab ok"><b>' + fixed.length + '</b><div class="nm">Neutralized</div><small>Fixed: 2 right in a row</small></div><div class="slab"><b>' + tried + '<span style="font-size:.5em;color:var(--mute)">/' + items.length + '</span></b><div class="nm">Scouted</div><small>Questions tried</small></div></div>' +
+    '<div class="cta"><button class="btn red go" style="width:auto;padding:0 30px" id="wgo" ' + (due.length ? '' : 'disabled') + '>Review active targets (' + due.length + ')</button><button class="btn" id="lgo" ' + (conf.length ? '' : 'disabled') + '>Double Trouble quiz</button><button class="btn sm" id="wreset">Reset progress</button></div>' +
+    '<section><h3>Battle record <small>Progress over time · answers per day in this lesson</small></h3><div id="chart"></div><div id="log"></div></section>' +
+    '<section><h3>Knowledge progress <small>Section progress</small></h3><div class="bars">' + d.sections.map((s, si) => { const its = items.filter(i => i.si === si), ss = its.map(i => S.stats[i.id]).filter(Boolean); const ok = ss.filter(x => x.streak > 0).length, bad = ss.filter(x => x.streak === 0).length, tot = its.length || 1; return '<div class="bar"><span>' + esc(s.title) + '</span><div class="tr" role="img" aria-label="' + ok + ' right, ' + bad + ' wrong, ' + (its.length - ok - bad) + ' not tried"><i style="width:' + ok / tot * 100 + '%;background:var(--ok)"></i><i style="width:' + bad / tot * 100 + '%;background:var(--bad)"></i></div><span class="nn">' + ok + '/' + its.length + '</span></div>'; }).join('') + '</div><div class="legend"><span><i style="background:var(--ok)"></i>last answer right</span><span><i style="background:var(--bad)"></i>last answer wrong</span><span><i style="background:#2a2a2a"></i>not tried</span></div></section>' +
+    '<section><h3>Rival targets <small>Frequently confused pairs</small></h3>' + (conf.length ? '<div class="rivals">' + conf.map(c => '<div class="riv"><span class="a">' + esc(c.a.term) + '</span><span class="vs">' + burstSvg('#FFD600', '#111') + '<span>VS</span></span><span class="b2">' + esc(c.b.term) + '</span><span class="pill">mixed up ' + c.n + '×</span></div>').join('') + '</div>' : '<p class="muted">None yet. When you pick a wrong term, the pair shows up here and leads the Double Trouble quiz.</p>') + '</section>' +
+    '<section><h3>Unresolved targets <small>Open weaknesses</small></h3>' + (weak.length ? '<div class="wlist">' + weak.slice(0, 60).map(i => { const s = S.stats[i.id]; return '<div><span>' + (i.type === 'img' ? '<img alt="" src="' + d.images[i.img].src + '">' : '') + esc(label(i)) + '</span><span class="pill">missed ' + s.miss + '× · streak ' + s.streak + '/2</span></div>'; }).join('') + '</div>' : '<p class="muted">None open. Misses from any battle land here.</p>') + '</section></div>';
+  $('#wgo').onclick = () => { location.hash = 'quiz'; setTimeout(() => startQuiz('weak', -1, 999, false), 30); };
+  $('#lgo').onclick = () => { location.hash = 'quiz'; setTimeout(() => startQuiz('look', -1, 20, false), 30); };
+  $('#wreset').onclick = () => { const b = $('#wreset'); if (b.dataset.sure) { S.stats = {}; S.conf = {}; S.hist = {}; S.sessions = []; saveProgress(); renderWeak(); toast('Progress reset for this lesson.'); } else { b.dataset.sure = 1; b.textContent = 'Tap again to reset'; } };
+  drawRecord();
+}
+function drawRecord() {
+  const box = $('#chart'), log = $('#log'); if (!box) return;
+  const days = []; for (let k = 20; k >= 0; k--) { const t = new Date(); t.setDate(t.getDate() - k); days.push(dayKey(t)); }
+  const H = S.hist || {}, any = days.some(k => H[k]);
+  const first = Object.keys(H).sort()[0];
+  if (!any) { box.innerHTML = '<p class="muted">No answers recorded in the last 3 weeks yet. Every answer from now on is counted here' + (first ? ' (history starts ' + esc(first) + ')' : '') + '.</p>'; }
+  else {
+    const draw = () => {
+      const W = Math.max(300, box.clientWidth), h = 190, pad = 26, bw = (W - pad) / days.length;
+      const max = Math.max(...days.map(k => H[k] ? H[k].n : 0), 1);
+      let s = '<svg width="' + W + '" height="' + (h + 34) + '" role="img" aria-label="Answers per day for the last 21 days, right and wrong">';
+      [0.5, 1].forEach(f => { const y = h - (h - 20) * f; s += '<line x1="' + pad + '" x2="' + W + '" y1="' + y + '" y2="' + y + '" stroke="#333" stroke-dasharray="3 4"/><text x="0" y="' + (y + 4) + '" fill="#B5B5B5" font-size="11" font-family="Inter">' + Math.round(max * f) + '</text>'; });
+      days.forEach((k, i) => {
+        const v = H[k], x = pad + i * bw + bw * 0.15, w = bw * 0.7;
+        if (v && v.n) { const hr = (h - 20) * v.ok / max, hw = (h - 20) * (v.n - v.ok) / max; s += '<rect x="' + x + '" y="' + (h - hr) + '" width="' + w + '" height="' + hr + '" fill="#3DDC84"><title>' + k + ': ' + v.ok + ' right</title></rect><rect x="' + x + '" y="' + (h - hr - hw) + '" width="' + w + '" height="' + hw + '" fill="#FF5A6A"><title>' + k + ': ' + (v.n - v.ok) + ' wrong</title></rect>'; if (bw > 22) s += '<text x="' + (x + w / 2) + '" y="' + (h - hr - hw - 5) + '" fill="#FFD600" font-size="11" font-weight="700" text-anchor="middle" font-family="Inter">' + Math.round(v.ok / v.n * 100) + '%</text>'; }
+        if (i % (bw < 26 ? 4 : 2) === 0 || i === days.length - 1) s += '<text x="' + (pad + i * bw + bw / 2) + '" y="' + (h + 18) + '" fill="#B5B5B5" font-size="11" text-anchor="middle" font-family="Inter">' + (i === days.length - 1 ? 'today' : k.slice(5)) + '</text>';
+      });
+      box.innerHTML = s + '</svg><div class="legend"><span><i style="background:var(--ok)"></i>right</span><span><i style="background:var(--bad)"></i>wrong</span><span><i style="background:var(--yellow)"></i>% right that day</span></div>';
+    };
+    draw();
+    if (S.chartRO) S.chartRO.disconnect();
+    S.chartRO = new ResizeObserver(() => { if (document.contains(box)) draw(); }); S.chartRO.observe(box);
+  }
+  const ss = (S.sessions || []).slice(-8).reverse();
+  log.innerHTML = ss.length ? '<div class="wlist" style="margin-top:14px">' + ss.map(x => { const p = Math.round(x.right / x.n * 100), dt = new Date(x.t); return '<div style="border-left-color:' + (p >= 75 ? 'var(--ok)' : p >= 50 ? 'var(--yellow)' : 'var(--bad)') + '"><span><b>' + esc((MODES.find(m => m.k === x.mode) || {}).b || 'Battle') + '</b>' + (x.exam ? ' · Final Showdown' : '') + ' <span class="muted">· ' + esc(dayKey(dt)) + ' ' + String(dt.getHours()).padStart(2, '0') + ':' + String(dt.getMinutes()).padStart(2, '0') + '</span></span><span><b>' + p + '%</b> <span class="muted">' + x.right + '/' + x.n + '</span></span></div>'; }).join('') + '</div>' : '<p class="muted" style="margin-top:10px">Finished battles are logged here with their score.</p>';
+}
+
+/* ---------- Hideout ---------- */
+function renderLibrary() {
+  $('#navNote').hidden = !S.ai;
+  const el = $('#decks');
+  if (!S.decks.length) { el.innerHTML = '<p class="muted">No intel yet. Infiltrate a lesson above, or try the sample.</p>'; return; }
+  el.innerHTML = S.decks.slice().sort((a, b) => b.created - a.created).map((d, n) => {
+    const nT = factsOf(d).length;
+    return '<article class="file"><span class="no">' + String(n + 1).padStart(2, '0') + '</span><div><h3>' + esc(d.title) + '</h3><p>' + esc(d.source.toUpperCase()) + ' · ' + d.sections.length + ' sections · ' + nT + ' terms · ' + d.images.length + ' pictures' + ((d.snips || []).length ? ' · ' + d.snips.length + ' pasted code' : '') + '</p></div><div class="row"><button class="btn sm red" data-open="' + d.id + '">Open</button><button class="btn sm" data-share="' + d.id + '" title="Intel Exchange: export this lesson file for a classmate">Export lesson file</button><button class="btn sm" data-del="' + d.id + '">Delete</button></div></article>';
+  }).join('');
+  el.querySelectorAll('[data-open]').forEach(b => b.onclick = () => openDeck(b.dataset.open, 'reviewer'));
+  el.querySelectorAll('[data-share]').forEach(b => b.onclick = () => { const d = S.decks.find(x => x.id === b.dataset.share); saveFile(fileBase(d) + '.lesson.json', JSON.stringify({ app: 'study-reviewer', v: 1, deck: d }), 'application/json'); });
+  el.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Tap again to delete'; return; } await store.delDeck(b.dataset.del); S.decks = S.decks.filter(x => x.id !== b.dataset.del); if (S.deck && S.deck.id === b.dataset.del) S.deck = null; refreshSel(); renderLibrary(); });
+}
+function refreshSel() {
+  const sel = $('#deckSel');
+  sel.innerHTML = S.decks.length ? S.decks.map(d => '<option value="' + d.id + '"' + (S.deck && S.deck.id === d.id ? ' selected' : '') + '>' + esc(d.title) + '</option>').join('') : '<option>No lessons yet</option>';
+  sel.disabled = !S.decks.length;
+}
+async function openDeck(id, view) {
+  S.deck = S.decks.find(d => d.id === id) || null; S.quiz = null; S.cards = null; S.atlasOrder = null;
+  if (S.deck) { pref.set('deck', id); await loadProgress(); }
+  refreshSel();
+  if (view) { if (location.hash === '#' + view) route(); else location.hash = view; } else route();
+}
+const STAGE = t => /^opening/i.test(t) ? 'Acquiring intel…' : /^reading/i.test(t) ? 'Reading lesson file…' : /pictures/i.test(t) ? 'Extracting knowledge…' : /^sorting|organizing/i.test(t) ? 'Organizing topics…' : /^preparing/i.test(t) ? 'Preparing study materials…' : 'Acquiring intel…';
+const yieldUI = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
+function status(kind, lbl, det, p) {
+  const st = $('#status'); st.hidden = false; st.className = 'st' + (kind === 'err' ? ' err' : '');
+  $('#stLbl').textContent = lbl; $('#stDet').textContent = det || ''; if (p != null) $('#stBar').style.width = Math.round(p * 100) + '%';
+}
+async function ingest(files) {
+  const ovl = $('#ovl');
+  const prog = (p, t) => { $('#ovlMsg').textContent = STAGE(t); $('#ovlDet').textContent = t; $('#ovlBar').style.width = Math.round(p * 100) + '%'; };
+  let last = null, failed = [];
+  for (const f of files) {
+    const name = f.name.replace(/\.[^.]+$/, '').replace(/[_]+/g, ' ').replace(/\s+/g, ' ').trim(), ext = (f.name.split('.').pop() || '').toLowerCase();
+    if (!/^(pptx|docx|pdf|txt|md|json)$/.test(ext)) { failed.push({ f, msg: /^(ppt|doc)$/.test(ext) ? 'Old .' + ext + ' format. Open it and save as .' + ext + 'x first.' : 'Unsupported format (.' + ext + '). Use .pptx, .docx, .pdf, .md, .txt or a shared .json lesson.', unsupported: true }); continue; }
+    ovl.hidden = false;
+    try {
+      prog(0.02, 'Opening ' + f.name);
+      await yieldUI();
+      let deck;
+      if (ext === 'json') { prog(0.4, 'Reading the shared lesson file'); const j = JSON.parse(await f.text()); if (!j || !j.deck || !Array.isArray(j.deck.sections)) throw new Error('That .json is not a shared lesson file.'); deck = j.deck; deck.id = uid(); deck.created = Date.now(); }
+      else {
+        const buf = await f.arrayBuffer();
+        const units = ext === 'pptx' ? await parsePptx(buf, prog) : ext === 'docx' ? await parseDocx(buf, prog, name) : ext === 'pdf' ? await parsePdf(buf, prog) : parseText(new TextDecoder().decode(buf), name);
+        prog(0.92, 'Organizing topics'); await yieldUI();
+        deck = buildDeck(units, name, ext);
+      }
+      if (!deck.sections.length) throw new Error('No text found in ' + f.name + '. If it is a scanned PDF (pictures of text), export the original slides instead.');
+      prog(0.97, 'Preparing study materials'); await yieldUI();
+      await store.putDeck(deck); S.decks = S.decks.filter(d => d.id !== deck.id).concat(deck); last = deck;
+      prog(1, 'Done: ' + deck.title);
+    } catch (e) { console.error(e); failed.push({ f, msg: e.message || 'Could not read the file.' }); }
+  }
+  ovl.hidden = true;
+  if (failed.length) { const x = failed[failed.length - 1]; status('err', x.unsupported ? 'Unsupported file' : 'Mission failed', x.f.name + ': ' + x.msg); toast(x.msg, 6000); }
+  else if (last) status('ok', 'Intel acquired', last.title + ' is ready in Intel Report, Battle Mode, Skill Cards and the rest.', 1);
+  if (last) { await openDeck(last.id, 'reviewer'); celebrate(last.title); }
+}
+function celebrate(title) {
+  if (matchMedia('(prefers-reduced-motion:reduce)').matches) { toast('Intel acquired: ' + title); return; }
+  const w = document.createElement('div'); w.className = 'won'; w.setAttribute('role', 'status');
+  w.innerHTML = '<div class="w">' + burstSvg('#FFD600', '#111') + '<div class="t"><div>Intel<br>acquired!<small>' + esc(title.length > 50 ? title.slice(0, 47) + '…' : title) + '</small></div></div></div>';
+  const close = () => { w.remove(); document.removeEventListener('keydown', close); };
+  w.onclick = close; document.addEventListener('keydown', close);
+  document.body.append(w); setTimeout(close, 1300);
+}
+
+/* ---------- routing ---------- */
+const VIEWS = ['library', 'reviewer', 'quiz', 'cards', 'images', 'weak'];
+function route() {
+  const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : (S.deck ? 'reviewer' : 'library');
+  VIEWS.forEach(x => { const el = $('#v-' + x); const show = x === v; if (show && el.hidden) { el.classList.remove('enter'); void el.offsetWidth; el.classList.add('enter'); } el.hidden = !show; });
+  document.querySelectorAll('#tabs a').forEach(a => { const on = a.getAttribute('href') === '#' + v; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  if (v !== 'reviewer') stopSpeak();
+  if (v === 'library') renderLibrary();
+  if (v === 'reviewer') renderReviewer();
+  if (v === 'quiz' && !S.quiz) renderQuizSetup();
+  if (v === 'cards') renderCards();
+  if (v === 'images') renderAtlas();
+  if (v === 'weak') renderWeak();
+  window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', route);
+
+/* ---------- wiring ---------- */
+$('#file').onchange = e => { const fs = [...e.target.files]; e.target.value = ''; if (fs.length) ingest(fs); };
+const drop = $('#drop');
+['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
+['dragleave', 'drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('over'); }));
+drop.addEventListener('drop', e => { const fs = [...(e.dataTransfer.files || [])]; if (fs.length) ingest(fs); });
+$('#pasteBtn').onclick = () => { const box = $('#pasteBox'); box.hidden = !box.hidden; $('#pasteBtn').setAttribute('aria-expanded', !box.hidden); if (!box.hidden) $('#pasteTxt').focus(); };
+$('#pasteGo').onclick = async () => { const t = $('#pasteTxt').value.trim(); if (!t) { toast('Paste some notes first.'); return; } const name = $('#pasteName').value.trim() || 'Pasted notes'; const deck = buildDeck(parseText(t, name), name, 'notes'); if (!deck.sections.length) { status('err', 'Mission failed', 'Nothing to build from that text.'); return; } await store.putDeck(deck); S.decks.push(deck); $('#pasteTxt').value = ''; $('#pasteBox').hidden = true; status('ok', 'Intel acquired', deck.title + ' is ready.', 1); await openDeck(deck.id, 'reviewer'); celebrate(deck.title); };
+$('#demoBtn').onclick = async () => { const raw = JSON.parse($('#demo').textContent); if (!raw) { toast('No sample is bundled in this copy.'); return; } const deck = { ...raw, id: uid(), created: Date.now() }; await store.putDeck(deck); S.decks.push(deck); openDeck(deck.id, 'reviewer'); };
+$('#deckSel').onchange = e => openDeck(e.target.value, VIEWS.includes(location.hash.slice(1)) && location.hash !== '#library' ? location.hash.slice(1) : 'reviewer');
+$('#exDocx').onclick = () => exportDocx().catch(e => { console.error(e); toast('Could not build the Word file.'); });
+$('#exPdf').onclick = () => { if (S.inClaude) { toast('Inside Claude, printing is off: export Word (.docx) and save it as PDF, or open the hosted site to print to PDF.', 6500); return; } window.print(); };
+$('#exMd').onclick = async () => { try { await navigator.clipboard.writeText(deckText(S.deck)); toast('Reviewer copied as text.'); } catch (e) { toast('Copy was blocked by the browser.'); } };
+$('#exJson').onclick = () => { const d = S.deck; if (d) saveFile(fileBase(d) + '.lesson.json', JSON.stringify({ app: 'study-reviewer', v: 1, deck: d }), 'application/json'); };
+$('#readSec').onclick = () => { const d = S.deck; if (!d) return; const y = window.scrollY + 160; let si = 0; d.sections.forEach((s, i) => { const b = document.getElementById('s' + i); if (b && b.getBoundingClientRect().top + window.scrollY <= y) si = i; }); speak(sectionText(si)); };
+$('#readStop').onclick = stopSpeak;
+
+(async () => {
+  try { S.decks = await store.decks(); } catch (e) { S.decks = []; }
+  if (!store.ok) $('#storeNote').textContent = 'This browser is blocking storage, so lessons last until you close the page. Export a lesson file to keep a copy.';
+  const want = pref.get('deck', '');
+  S.deck = S.decks.find(d => d.id === want) || S.decks[S.decks.length - 1] || null;
+  if (S.deck) await loadProgress();
+  refreshSel(); route();
+  if (window.claude && window.claude.use) {
+    window.claude.use('sample').then(s => { S.ai = s; if (s) { if (location.hash === '#library' || !location.hash) renderLibrary(); if (location.hash === '#quiz' && !S.quiz) renderQuizSetup(); } }).catch(() => {});
+    window.claude.use('tts').then(t => { S.tts = t; }).catch(() => {});
+    window.claude.use('downloads').then(d => { S.dl = d; }).catch(() => {});
+  }
+})();
+
+}
+</script>
+</body>
+</html>
