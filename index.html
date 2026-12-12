@@ -557,14 +557,95 @@ async function shrink(blob, max = 1100) {
   try {
     const url = URL.createObjectURL(blob);
     const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = url; });
-    let w = img.naturalWidth, h = img.naturalHeight;
+    const ow = img.naturalWidth, oh = img.naturalHeight;
+    let w = ow, h = oh;
     if (w < 60 || h < 60) { URL.revokeObjectURL(url); return null; }
     const k = Math.min(1, max / Math.max(w, h)); w = Math.round(w * k); h = Math.round(h * k);
     const c = document.createElement('canvas'); c.width = w; c.height = h;
     const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(img, 0, 0, w, h);
     URL.revokeObjectURL(url);
-    return { src: c.toDataURL('image/jpeg', 0.8), w, h };
+    return { src: c.toDataURL('image/jpeg', 0.8), w, h, ow, oh, f: imgStats(c) };
   } catch (e) { return null; }
+}
+/* Measurements used to tell a teaching picture from page decoration.
+   light  = share of near-white pixels      flat  = share taken by the single commonest colour
+   colors = how many colours (4 bits each)  edge  = share of neighbouring pixels with a hard jump
+   ph     = 8x8 average hash, for spotting the same picture on several pages            */
+function imgStats(src) {
+  try {
+    const sw = 96, sh = Math.max(1, Math.min(200, Math.round(src.height * 96 / src.width)));
+    const c = document.createElement('canvas'); c.width = sw; c.height = sh;
+    const x = c.getContext('2d', { willReadFrequently: true });
+    x.fillStyle = '#fff'; x.fillRect(0, 0, sw, sh); x.drawImage(src, 0, 0, sw, sh);
+    const d = x.getImageData(0, 0, sw, sh).data, n = sw * sh, g = new Float32Array(n), bucket = new Map();
+    let light = 0;
+    for (let i = 0; i < n; i++) {
+      const r = d[i * 4], gg = d[i * 4 + 1], b = d[i * 4 + 2];
+      g[i] = 0.299 * r + 0.587 * gg + 0.114 * b;
+      if (r > 225 && gg > 225 && b > 225) light++;
+      const key = ((r >> 4) << 8) | ((gg >> 4) << 4) | (b >> 4);
+      bucket.set(key, (bucket.get(key) || 0) + 1);
+    }
+    const top = [...bucket.values()].sort((a, b) => b - a);
+    const modal = top[0] || 0, top3 = (top[0] || 0) + (top[1] || 0) + (top[2] || 0);
+    let edge = 0, tot = 0;
+    for (let y = 0; y < sh - 1; y++) for (let xx = 0; xx < sw - 1; xx++) {
+      const i = y * sw + xx;
+      if (Math.abs(g[i] - g[i + 1]) > 28) edge++;
+      if (Math.abs(g[i] - g[i + sw]) > 28) edge++;
+      tot += 2;
+    }
+    const hc = document.createElement('canvas'); hc.width = 8; hc.height = 8;
+    const hx = hc.getContext('2d', { willReadFrequently: true });
+    hx.fillStyle = '#fff'; hx.fillRect(0, 0, 8, 8); hx.drawImage(src, 0, 0, 8, 8);
+    const hd = hx.getImageData(0, 0, 8, 8).data, gs = [];
+    for (let i = 0; i < 64; i++) gs.push(0.299 * hd[i * 4] + 0.587 * hd[i * 4 + 1] + 0.114 * hd[i * 4 + 2]);
+    const avg = gs.reduce((a, b) => a + b, 0) / 64;
+    let ph = ''; for (let i = 0; i < 64; i += 4) { let v = 0; for (let j = 0; j < 4; j++) v = v * 2 + (gs[i + j] > avg ? 1 : 0); ph += v.toString(16); }
+    return { light: light / n, colors: bucket.size, edge: tot ? edge / tot : 0, flat: modal / n, flat3: top3 / n, ph };
+  } catch (e) { return null; }
+}
+/* Why a picture looks like decoration rather than part of the lesson. '' = keep it.
+   These are measurements of shape, repetition and colour, not an understanding of the picture. */
+function decoReason(im) {
+  if (!im) return 'empty';
+  const W = im.ow || im.w, H = im.oh || im.h, ar = W / H, f = im.f;
+  if (Math.min(W, H) < 170 || W * H < 200 * 150) return 'too small to read';
+  if (ar > 4.5 || ar < 0.22) return 'banner or strip shape';
+  if (im.rel) {
+    const area = im.rel.w * im.rel.h;
+    if (area < 0.05) return 'tiny on the slide';
+    if (area < 0.16 && (im.rel.y + im.rel.h < 0.18 || im.rel.y > 0.82)) return 'sits in the header or footer';
+  }
+  if (!f) return '';
+  if (f.flat >= 0.90) return 'almost all one flat colour (logo or watermark)';
+  if (f.edge < 0.02) return 'no detail to read (blur or plain fill)';
+  if (f.light >= 0.93 && f.colors <= 140 && f.edge < 0.035) return 'nearly blank';
+  // A diagram, chart or screenshot is ink on a background, so a few colours cover most of it.
+  // A photo or a painted background has no such plain area. Measured, not understood.
+  if (f.flat3 != null && f.flat3 < 0.55) return 'photo or artwork, not a diagram';
+  return '';
+}
+/* One pass over everything parsed: drop repeats, cover art and decoration. */
+function filterImages(units) {
+  const count = {};
+  units.forEach(u => (u.images || []).forEach(im => { const k = im.f && im.f.ph; if (k) count[k] = (count[k] || 0) + 1; }));
+  const log = [];
+  units.forEach((u, i) => {
+    const seen = new Set();
+    u.images = (u.images || []).filter(im => {
+      const k = (im.f && im.f.ph) || im.src.slice(-120);
+      let why = '';
+      if (seen.has(k)) why = 'already on this page';
+      else if (count[k] >= 2) why = 'the same picture appears on ' + count[k] + ' pages (template art)';
+      else if (i === 0 && u.kind === 'slide') why = 'cover slide artwork';
+      else why = decoReason(im);
+      seen.add(k);
+      if (why) { log.push({ page: i + 1, why, w: im.ow || im.w, h: im.oh || im.h }); return false; }
+      return true;
+    });
+  });
+  return log;
 }
 
 /* ---------- XML helpers ---------- */
@@ -596,7 +677,8 @@ async function parsePptx(buf, prog) {
   const pres = parseXml(await zip.file('ppt/presentation.xml').async('string'));
   const prels = await zipRels(zip, 'ppt/presentation.xml');
   const ids = all(pres, 'p:sldId').map(e => e.getAttribute('r:id')).filter(r => prels[r]);
-  const slides = [], mediaCount = {};
+  const sz = all(pres, 'p:sldSz')[0], SW = +(sz && sz.getAttribute('cx') || 9144000), SH = +(sz && sz.getAttribute('cy') || 6858000);
+  const slides = [];
   for (const [i, rid] of ids.entries()) {
     prog((i + 1) / ids.length * 0.7, 'Reading slide ' + (i + 1) + ' of ' + ids.length);
     const path = prels[rid].target, rels = await zipRels(zip, path);
@@ -625,7 +707,10 @@ async function parsePptx(buf, prog) {
         } else if (nm === 'p:grpSp') walk(el);
         else if (nm === 'p:pic') {
           const blip = all(el, 'a:blip')[0], r = blip && rels[blip.getAttribute('r:embed')];
-          if (r && r.target) shapes.push({ k: 'pic', target: r.target });
+          // only the shape's own transform: a:extLst elsewhere in the shape is also called a:ext
+          const xf = kid(kid(el, 'p:spPr'), 'a:xfrm'), off = kid(xf, 'a:off'), ext = kid(xf, 'a:ext');
+          const rel = off && ext && ext.getAttribute('cx') ? { x: +off.getAttribute('x') / SW, y: +off.getAttribute('y') / SH, w: +ext.getAttribute('cx') / SW, h: +ext.getAttribute('cy') / SH } : null;
+          if (r && r.target) shapes.push({ k: 'pic', target: r.target, rel });
         } else if (nm === 'p:graphicFrame') {
           const tbl = all(el, 'a:tbl')[0];
           if (tbl) {
@@ -645,11 +730,8 @@ async function parsePptx(buf, prog) {
         if (ph && (ph.getAttribute('type') || 'body') === 'body') notes.push(...textOf(kid(sp, 'p:txBody')).map(p => p.text));
       }
     }
-    shapes.filter(s => s.k === 'pic').forEach(s => mediaCount[s.target] = (mediaCount[s.target] || 0) + 1);
     slides.push({ shapes, notes });
   }
-  // decoration = same picture on many slides
-  const deco = t => mediaCount[t] >= Math.max(3, slides.length * 0.25);
   const cache = {}, units = [];
   for (const [i, s] of slides.entries()) {
     prog(0.7 + (i + 1) / slides.length * 0.3, 'Collecting pictures ' + (i + 1) + ' of ' + slides.length);
@@ -662,12 +744,12 @@ async function parsePptx(buf, prog) {
       if (j === titleIdx) continue;
       if (sh.k === 'text') { if (sh.ph === 'sldNum' || sh.ph === 'dt' || sh.ph === 'ftr') continue; u.paras.push(...sh.paras); u.paras.push({ brk: true }); }
       else if (sh.k === 'table') u.tables.push(sh.rows);
-      else if (sh.k === 'pic' && !deco(sh.target) && !/\.(emf|wmf|tiff?)$/i.test(sh.target)) {
+      else if (sh.k === 'pic' && !/\.(emf|wmf|tiff?)$/i.test(sh.target)) {
         if (!(sh.target in cache)) { const f = zip.file(sh.target); cache[sh.target] = f && (await f.async('uint8array')).length > 5000 ? await shrink(new Blob([await f.async('uint8array')])) : null; }
-        if (cache[sh.target]) u.images.push(cache[sh.target]);
+        if (cache[sh.target]) u.images.push({ ...cache[sh.target], rel: sh.rel });
       }
     }
-    if (!u.title) { const p = u.paras.find(p => !p.brk); if (p && wc(p.text) <= 10) { u.title = plain(p.text); u.paras.splice(u.paras.indexOf(p), 1); } }
+    if (!u.title) { const p = u.paras.find(p => !p.brk); if (p && wc(p.text) <= 10 && !/^\*{0,2}\d+[.)]\s/.test(p.text.trim())) { u.title = plain(p.text); u.paras.splice(u.paras.indexOf(p), 1); } }
     units.push(u);
   }
   return units;
@@ -874,16 +956,45 @@ function parseText(txt, name) {
 const SKIP = /^(q\s*&\s*a|q&a|questions\??|thank you!?|thanks!?|the end|end|references?)$/i;
 const OBJ = /^(learning (outcomes?|objectives?)|objectives?|intended learning outcomes?|outline|agenda|overview of the lesson)\b/i;
 function pairOf(t) {
-  let m = t.match(/^\*\*([^*]{1,80}?)\*\*\s*(:)?\s*(.*)$/);
-  if (m) { let term = m[1].trim(), rest = m[3].trim(); const colon = m[2] || /:$/.test(term); term = term.replace(/:$/, '').trim(); if (rest.startsWith(':')) rest = rest.slice(1).trim(); if (colon && rest && wc(term) <= 8 && wc(rest) >= 2) return [term, rest]; }
+  // "**Term**: description", and also "**Term** – description" / "- description", the way slides usually write a list of terms
+  let m = t.match(/^\*\*([^*]{1,80}?)\*\*\s*([:–—-])?\s*(.*)$/);
+  if (m) { let term = m[1].trim(), rest = m[3].trim(); const sep = m[2] || (/:$/.test(term) ? ':' : ''); term = term.replace(/[:–—-]\s*$/, '').trim(); if (rest.startsWith(':')) rest = rest.slice(1).trim(); if (sep && rest && wc(term) <= 8 && wc(rest) >= 2 && !/[.!?]$/.test(term)) return [term, rest]; }
   m = plain(t).match(/^([^:]{2,70}?):\s+(\S.*)$/);
   if (m && wc(m[1]) <= 7 && wc(m[2]) >= 3 && !/^(e\.g|i\.e|example|note|tip|solution|source|answer)\b/i.test(m[1]) && !/[.;]/.test(m[1])) return [m[1].trim(), t.slice(t.indexOf(':', m[1].length - 2) + 1).trim()];
   return null;
 }
 const isLabel = t => { const p = plain(t).trim(); return (allBold(t) && wc(p) <= 7) || (/:$/.test(p) && wc(p) <= 6); };
+/* ---------- speaker notes: keep the definitions, drop the talking ----------
+   A teacher's notes are mostly delivery ("Good day everyone", "Let's look at the example").
+   We only lift out sentences that define a term, so notes can fill a gap the slide left open.  */
+const TALK = /^(good (day|morning|afternoon)|class\b|let'?s\b|now\b|so\b|okay|ok\b|alright|before we|next\b|lastly|remember\b|for example|imagine|think about|here'?s|possible answers|that'?s why|this\b|these\b|there\b|it\b|if\b|what\b|when\b|why\b|how\b|who\b|do(es)? (not|n't)?\s|you (might|can|will|should)|we (need|can|should|will|develop|observe|create|allow|ask)|hindi\b|meaning\b|parang\b|dito\b|ganito\b|ito\b|bago\b|kailangan\b)/i;
+const DEFW = '(?:is|are|means|refers? to|represents?|includes?|involves?|consists? of|stands for)';
+function noteDefs(lines) {
+  const out = []; let cur = '';
+  const sub = new RegExp('^(?:This|These|It)\\s+' + DEFW + '\\s+(.{12,}?)\\s*[.?!]*$', 'i');
+  const where = /^(?:This|These)\s+(?:is|are)\s+where\s+(.{12,}?)\s*[.?!]*$/i;
+  // no /i on this one: a term is capitalised at the start of a sentence, the verb never is
+  const def = new RegExp('^(?:(A|An|The)\\s+)?([A-Za-z][^.?!]{2,58}?)\\s+' + DEFW + '\\s+(.{15,}?)\\s*[.?!]*$');
+  for (const raw of lines || []) {
+    const t = plain(raw).replace(/^["“]|["”]$/g, '').trim();
+    if (!t) continue;
+    // "1. Usability", "Step 3: Build a Wireframe", "First: Inspiration." -> names the term the next sentence explains
+    const head = t.match(/^(?:\d{1,2}[.)]|step\s*\d+\s*:|first|second|third|fourth|fifth|sixth|lastly)\s*[:.]?\s*(.+)$/i);
+    if (head && wc(head[1]) <= 8) { cur = head[1].replace(/[.:]$/, '').trim(); continue; }
+    let m = t.match(sub), w = m ? null : t.match(where);
+    if ((m || w) && cur) { out.push([cur, w ? 'where ' + w[1].trim() : m[1].trim()]); cur = ''; continue; }
+    m = t.match(def);
+    if (m && (m[1] || /^[A-Z]/.test(m[2])) && wc(m[2]) <= 8) {
+      const term = m[2].replace(/^(?:word|term)\s+/i, '').replace(/[,:]$/, '').trim();
+      if (term && !TALK.test(term)) { out.push([term, m[3].trim()]); cur = ''; }
+    }
+  }
+  const seen = new Set();
+  return out.filter(([term, def]) => { const k = norm(term); if (!k || seen.has(k) || wc(def) < 3 || wc(def) > 34) return false; seen.add(k); return true; });
+}
 const glue = arr => { const out = []; for (const x of arr) { const t = typeof x === 'string' ? x : x.text, prev = out[out.length - 1]; const pt = prev && (typeof prev === 'string' ? prev : prev.text); if (prev && pt != null && t != null && !(prev.brk) && allBold(pt) && wc(pt) <= 3 && /^[a-z]/.test(plain(t).trim())) { const j = pt + ' ' + t.trim(); if (typeof prev === 'string') out[out.length - 1] = j; else prev.text = j; } else out.push(typeof x === 'string' ? x : { ...x }); } return out; };
 function blocksOf(u) {
-  const out = [], P = glue(u.paras);
+  const out = [], P = glue(u.paras), spoken = (u.notes || []).slice();
   let i = 0;
   const pushPair = (term, def) => { term = cleanTerm(term); const last = out[out.length - 1]; if (last && last.t === 'pairs') last.rows.push([term, def]); else out.push({ t: 'pairs', head: ['Topic', 'Description'], rows: [[term, def]] }); };
   while (i < P.length) {
@@ -891,7 +1002,8 @@ function blocksOf(u) {
     if (p.brk) { i++; continue; }
     if (p.mono) { const lines = []; while (i < P.length && P[i].mono) lines.push(plain(P[i++].text)); out.push({ t: 'code', text: lines.join('\n') }); continue; }
     const nm = plain(p.text).match(/^\s*📝?\s*speaker notes\s*:?\s*(.*)$/i);
-    if (nm) { const last = out[out.length - 1]; const lines = nm[1] ? [p.text.replace(/^.*?speaker notes\s*:?\**\s*/i, '')] : []; i++; while (i < P.length && !P[i].brk && !isLabel(P[i].text) && lines.length < 6 && /notes/.test('notes')) { if (pairOf(P[i].text) || P[i].mono) break; lines.push(P[i++].text); if (!nm[1]) break; } if (last && last.t === 'notes') last.lines.push(...lines); else out.push({ t: 'notes', lines }); continue; }
+    // a notes box inside a file that was itself generated from slides: treat it as spoken notes, not as body text
+    if (nm) { const lines = nm[1] ? [p.text.replace(/^.*?speaker notes\s*:?\**\s*/i, '')] : []; i++; while (i < P.length && !P[i].brk && !isLabel(P[i].text)) { if (pairOf(P[i].text) || P[i].mono) break; lines.push(P[i++].text); } spoken.push(...lines); continue; }
     const km = plain(p.text).match(/^\s*[★*]?\s*key point\s*:\s*(.+)$/i);
     if (km) { out.push({ t: 'key', text: p.text.replace(/^.*?key point\s*:\**\s*/i, '') }); i++; continue; }
     const pr = pairOf(p.text);
@@ -914,8 +1026,45 @@ function blocksOf(u) {
     else run.forEach(r => out.push({ t: 'p', text: r.text }));
   }
   for (const tb of u.tables) { const rows = tb.map(r => r.map(c => String(c || '').trim())); if (rows.length < 2 && rows[0] && rows[0].length === 2) { pushPair(rows[0][0], rows[0][1]); continue; } if (rows.length) out.push({ t: 'table', head: rows[0], rows: rows.slice(1).filter(r => r.some(Boolean)) }); }
-  if (u.notes && u.notes.length) out.push({ t: 'notes', lines: glue(u.notes) });
+  if (spoken.length) useNotes(out, spoken);
   return out;
+}
+/* Speaker notes are used, never pasted: they fill in terms the slide only names,
+   and anything the slide already says is thrown away. */
+function useNotes(out, lines) {
+  const defs = noteDefs(lines);
+  if (!defs.length) return;
+  const said = new Set(), body = [], terms = new Set();
+  const bare = t => plain(t).replace(/\(.*?\)/g, '').replace(/^[\d.)\s]+/, '').replace(/[:.]\s*$/, '').trim();
+  const mark = t => { const k = norm(bare(t)); if (k) terms.add(k); };
+  out.forEach(b => {
+    if (b.t === 'pairs') b.rows.forEach(r => { said.add(norm(r[0])); mark(r[0]); body.push(plain(r[0]) + ' ' + plain(r[1])); });
+    else if (b.t === 'table') b.rows.forEach(r => { said.add(norm(r[0])); mark(r[0]); body.push(r.join(' ')); });
+    else if (b.t === 'list') b.items.forEach(x => { mark(x); body.push(plain(x)); });
+    else if (b.t === 'p' || b.t === 'key' || b.t === 'h') body.push(plain(b.text));
+    if (b.t === 'p' || b.t === 'key' || b.t === 'h' || b.t === 'list')
+      (b.t === 'list' ? b.items : [b.text]).forEach(x => (String(x).match(/\*\*([^*]{2,40})\*\*/g) || []).forEach(s => mark(s.slice(2, -2))));
+  });
+  const text = ' ' + norm(body.join(' ')) + ' ';
+  // a definition the slide already gives, in slightly different words, is not new information
+  const sents = body.join(' ').split(/(?<=[.?!])\s+/).map(s => new Set(norm(s).split(' ')));
+  const alreadySaid = def => { const w = [...new Set(norm(def).split(' '))].filter(x => x.length > 2); return w.length >= 3 && sents.some(S => w.filter(x => S.has(x)).length / w.length >= 0.75); };
+  const find = t => { const k = norm(bare(t)); return k && defs.find(d => norm(d[0]) === k); };
+  // a list of bare names becomes a term table once the notes explain most of them
+  out.forEach((b, i) => {
+    if (b.t !== 'list' || b.items.length < 2) return;
+    const hits = b.items.map(find);
+    if (hits.filter(Boolean).length < Math.ceil(b.items.length / 2)) return;
+    out[i] = { t: 'pairs', head: ['Item', 'Description'], rows: b.items.map((x, j) => {
+      const par = plain(x).match(/\(([^)]{6,})\)\s*$/);
+      return [cleanTerm(bare(x)), hits[j] ? hits[j][1] : par ? par[1] : '—'];
+    }) };
+    hits.forEach(h => { if (h) h.used = 1; });
+  });
+  const extra = defs.filter(d => !d.used && !said.has(norm(d[0])) && text.includes(' ' + norm(d[0]) + ' ')
+    && (terms.has(norm(d[0])) || /^[A-Z]/.test(d[0]))   // a term the slide marks out, not an ordinary word in a sentence
+    && !alreadySaid(d[1])).slice(0, 6);
+  if (extra.length) out.push({ t: 'pairs', head: ['Term', 'From the discussion'], rows: extra.map(d => [cleanTerm(d[0]), d[1]]) });
 }
 function buildDeck(units, name, source) {
   const deck = { id: uid(), name, source, created: Date.now(), title: '', lines: [], objectives: [], sections: [], images: [], ai: [] };
@@ -947,10 +1096,24 @@ function buildDeck(units, name, source) {
     }
     if (sub && sub.skip && u.kind !== 'slide' && u.level !== 1 && u.level !== 2) return;
     ensureSec();
+    // an "Example:" slide, or one with no title, continues the topic before it instead of starting a new one
+    const cont = u.kind === 'slide' && sub && !sub.skip && (!t || /^(examples?\b|cont(inued|\.)?\b)/i.test(t) || /^\d+[.)]\s/.test(t));
     const key = norm(t) || 'untitled';
-    if (!sub || sub.key !== key || sub.skip) { sub = { key, title: (t || sec.title).replace(/\s*:\s*$/, ''), blocks: [], imgs: [] }; sec.subs.push(sub); }
-    const bl = blocksOf(u);
-    for (const b of bl) { const last = sub.blocks[sub.blocks.length - 1]; if (b.t === 'pairs' && last && last.t === 'pairs') last.rows.push(...b.rows); else if (b.t === 'table' && last && last.t === 'table' && last.head.join('|') === b.head.join('|')) last.rows.push(...b.rows); else sub.blocks.push(b); }
+    if (!cont) {
+      const same = sec.subs.find(x => x.key === key && !x.skip);   // the same topic again later in the section
+      if (same) sub = same;
+      else if (!sub || sub.key !== key || sub.skip) { sub = { key, title: (t || sec.title).replace(/\s*:\s*$/, ''), blocks: [], imgs: [] }; sec.subs.push(sub); }
+    } else if (t) sub.blocks.push({ t: 'h', text: t.replace(/\s*:\s*$/, '') });
+    const sig = b => b.t + '|' + norm(b.t === 'list' ? b.items.join(' ') : b.t === 'pairs' || b.t === 'table' ? b.rows.map(r => r.join(' ')).join(' ') : b.text || '');
+    const seen = new Set(sub.blocks.map(sig));
+    for (const b of blocksOf(u)) {
+      const last = sub.blocks[sub.blocks.length - 1];
+      if (seen.has(sig(b))) continue;                               // the same block twice (repeated slide)
+      seen.add(sig(b));
+      if (b.t === 'pairs' && last && last.t === 'pairs' && last.head.join('|') === b.head.join('|')) last.rows.push(...b.rows);
+      else if (b.t === 'table' && last && last.t === 'table' && last.head.join('|') === b.head.join('|')) last.rows.push(...b.rows);
+      else sub.blocks.push(b);
+    }
     u.images.forEach(im => sub.imgs.push(addImg(im)));
   });
   deck.sections = deck.sections.filter(s => s.subs.length || s.label);
@@ -1130,6 +1293,24 @@ async function exportDocx() {
   await saveFile(fileBase(d) + ' Reviewer.docx', blob, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
 }
 
+/* ---------- pictures worth asking about ----------
+   A picture only becomes a case file when naming it means something: it belongs to one topic,
+   that topic has a real name, and the same picture is not filed twice. */
+const VAGUE = /^(untitled|overview|example|examples|introduction|intro|summary|contents?|agenda|outline|topics?|conclusion|notes?|slide \d+|page \d+)$/i;
+function imgCases(deck) {
+  const home = {};
+  deck.sections.forEach((s, si) => s.subs.forEach((sb, bi) => sb.imgs.forEach(k => { (home[k] = home[k] || []).push({ k, si, bi, title: sb.title, sec: s.title }); })));
+  const out = [];
+  for (const k of Object.keys(home)) {
+    const uses = home[k];
+    if (uses.length !== 1) continue;                                   // the same picture under two topics: no single right answer
+    const x = uses[0];
+    const t = plain(x.title).trim();
+    if (!t || VAGUE.test(t) || norm(t) === norm(deck.title)) continue;  // nothing specific to name it with
+    out.push(x);
+  }
+  return out.sort((a, b) => a.si - b.si || a.bi - b.bi);
+}
 /* ---------- quiz items ---------- */
 function itemsOf(deck) {
   const facts = factsOf(deck), items = [];
@@ -1156,10 +1337,11 @@ function itemsOf(deck) {
     });
   })));
   // images
-  const withImg = [];
-  deck.sections.forEach((s, si) => s.subs.forEach((sb, bi) => { if (sb.imgs.length) withImg.push({ si, bi, title: sb.title }); }));
+  const shots = imgCases(deck);
+  const withImg = shots.map(x => ({ si: x.si, bi: x.bi, title: x.title }));
   const titles = [...new Set(deck.sections.flatMap(s => s.subs.map(x => x.title)))];
-  deck.sections.forEach((s, si) => s.subs.forEach((sb, bi) => sb.imgs.forEach(k => { if (titles.length >= 2) items.push({ id: 'img:' + hash(deck.id + deck.images[k].src.slice(-200)), type: 'img', si, bi, img: k, answer: sb.title }); })));
+  if (new Set(shots.map(x => norm(x.title))).size >= 2)
+    shots.forEach(x => items.push({ id: 'img:' + hash(deck.id + deck.images[x.k].src.slice(-200)), type: 'img', si: x.si, bi: x.bi, img: x.k, answer: x.title }));
   deck.sections.forEach((s, si) => s.subs.forEach((sb, bi) => sb.blocks.forEach(b => { if (b.t === 'code') items.push(...bugItems(b.text, { si, bi })); })));
   (deck.snips || []).forEach(sn => items.push(...bugItems(sn.text, { si: -1, bi: -1 })));
   (deck.ai || []).forEach((q, i) => items.push({ id: 'ai:' + hash(deck.id + q.q), type: 'ai', q, si: q.si ?? 0 }));
@@ -1228,6 +1410,8 @@ function record(id, ok, confusedWith, fid) {
 const isWeak = s => s && s.miss > 0 && s.streak < 2;
 const isDue = s => s && (isWeak(s) || (s.retest || []).some(t => t <= Date.now()));
 const mastered = s => s && s.miss > 0 && s.streak >= 2;
+
+
 
 
 
@@ -1524,13 +1708,20 @@ document.addEventListener('keydown', e => {
 });
 
 /* ---------- Shadow Files ---------- */
+function dropNote(d) {
+  const log = d.dropLog || [];
+  if (!log.length) return '';
+  const by = {}; log.forEach(x => by[x.why] = (by[x.why] || 0) + 1);
+  const list = Object.entries(by).sort((a, b) => b[1] - a[1]).map(([w, n]) => n + ' × ' + w).join(' · ');
+  return '<p class="sub" style="margin:-6px 0 14px">Left out of the lesson: ' + esc(list) + '</p>';
+}
 function renderAtlas() {
   const el = $('#atlas'), d = S.deck;
   if (!d) { el.innerHTML = emptyHtml('Shadow Files', 'Image quiz'); return; }
-  const list = d.sections.flatMap((s, si) => s.subs.flatMap(sb => sb.imgs.map(k => ({ k, si, title: sb.title, sec: s.title }))));
+  const list = imgCases(d);
   const head = '<div class="row" style="justify-content:space-between;align-items:flex-end"><div><h1 class="ttl">Shadow <em>Files</em></h1><p class="sub">Image quiz · name each picture, then reveal</p></div>' + (list.length ? '<div class="row"><button class="btn sm" id="ashuf">Shuffle files</button><button class="btn sm red" id="aquiz">Multiple-choice version</button></div>' : '') + '</div>';
-  if (!list.length) { el.innerHTML = head + '<div class="empty"><p class="muted">No pictures in this lesson. Pictures from slides, Word files and PDFs show up here as case files.</p></div>'; return; }
-  el.innerHTML = head + '<div class="files2">' +
+  if (!list.length) { el.innerHTML = head + '<div class="empty"><p class="muted">No case files in this lesson. Diagrams and charts from slides, Word files and PDFs show up here' + (d.dropped ? '. ' + d.dropped + ' picture' + (d.dropped > 1 ? 's were' : ' was') + ' left out: logos, repeated template art and photos with nothing to name.' : '. Logos, repeated template art and decorative photos are left out.') + '</p></div>'; return; }
+  el.innerHTML = head + dropNote(d) + '<div class="files2">' +
     (S.atlasOrder && S.atlasOrder.length === list.length ? S.atlasOrder.map(i => list[i]) : list).map((x, n) => '<article class="dos"><span class="tab">Case file</span><span class="lbl">Unknown #' + (n + 1) + '</span><div class="ph"><img alt="Unknown picture ' + (n + 1) + ', press to zoom" src="' + d.images[x.k].src + '" data-z="' + x.k + '" tabindex="0"></div><div class="b"><button class="btn sm" data-r="' + n + '">I\'ve named it · reveal</button><div class="ans" hidden><span class="stamp">Identified</span><span class="muted" style="color:#555">' + esc(x.sec) + '</span><b>' + esc(x.title) + '</b><div class="row" style="margin-top:8px"><button class="btn sm ghost" data-g="0" data-k="' + x.k + '">I was wrong</button><button class="btn sm" data-g="1" data-k="' + x.k + '">I was right</button></div></div></div></article>').join('') + '</div>';
   el.querySelectorAll('[data-r]').forEach(b => b.onclick = () => { b.hidden = true; b.nextElementSibling.hidden = false; });
   el.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { record('cimg:' + b.dataset.k, b.dataset.g === '1'); b.parentElement.innerHTML = '<span class="pill' + (b.dataset.g === '1' ? ' ok' : '') + '">' + (b.dataset.g === '1' ? 'Got it' : 'Will come back') + '</span>'; });
@@ -1633,8 +1824,11 @@ async function ingest(files) {
       else {
         const buf = await f.arrayBuffer();
         const units = ext === 'pptx' ? await parsePptx(buf, prog) : ext === 'docx' ? await parseDocx(buf, prog, name) : ext === 'pdf' ? await parsePdf(buf, prog) : parseText(new TextDecoder().decode(buf), name);
+        prog(0.9, 'Sorting the pictures'); await yieldUI();
+        const dropped = filterImages(units);
         prog(0.92, 'Organizing topics'); await yieldUI();
         deck = buildDeck(units, name, ext);
+        deck.dropped = dropped.length; deck.dropLog = dropped.slice(0, 40);
       }
       if (!deck.sections.length) throw new Error('No text found in ' + f.name + '. If it is a scanned PDF (pictures of text), export the original slides instead.');
       prog(0.97, 'Preparing study materials'); await yieldUI();
